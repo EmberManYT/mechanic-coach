@@ -393,5 +393,61 @@ class BackAndStuckTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("Gravity Scale can't be 0", said[0])
 
 
+class EvalFixTests(unittest.IsolatedAsyncioTestCase):
+    """Regressions found by the agent evaluation (looping targets, loose option picks, off-topic and closing lines)."""
+    STATE = dict(current_metrics=arc_metrics(420, 1, 600), mechanic='jump', symptom='too_floaty', target_value=0.3,
+                 settings={'jump_velocity': 420.0, 'gravity_scale': 1.0, 'horizontal_speed': 600.0})
+
+    def setUp(self):
+        ai.reset_client()
+        patcher = patch.dict(os.environ, {'MECHANIC_COACH_OFFLINE': '1'})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        actions._FAILS.clear()
+
+    async def test_the_target_hint_and_stuck_example_are_always_accepted(self):
+        for key, mech in actions.mechanics.MECHANICS.items():
+            numbers = actions.coach.numbers(actions.EXAMPLES[key]['settings'])
+            settings = mech.settings_dict(numbers)
+            for symptom in mech.directions:
+                state = dict(mechanic=key, symptom=symptom, settings=settings, current_metrics=mech.current(settings))
+                example = actions.TargetTime().example(tracker('', **state))
+                self.assertIsNone(actions.target_problem(mech, tracker('', **state), float(example)), (key, symptom, example))
+                said, got = await run(actions.TargetTime(), example, **state)
+                self.assertTrue(got['input_valid'], (key, symptom, example))
+
+    def test_option_picks_in_a_sentence(self):
+        opts = [{'aliases': []}, {'aliases': []}, {'aliases': []}]
+        for text, index in [('Number 1 works for me', 0), ('Option 3 works for me', 2), ("let's go with 2", 1),
+                            ("I'll take option 3", 2), ('the second one', 1), ('2', 1)]:
+            self.assertEqual(actions.options.pick_option(text, opts), index, text)
+        for text in ['pick 2.5', 'take 25 damage', 'go with 0.3']:
+            self.assertIsNone(actions.options.pick_option(text, opts), text)
+
+    async def test_which_is_best_gets_a_reason_and_leaves_the_choice(self):
+        _, slots = await run(actions.ProposeArc(), constraints={}, **{**self.STATE})
+        said, got = await run(actions.ChooseOption(), 'which is best for a first boss?', options=slots['options'], **self.STATE)
+        self.assertFalse(got['input_valid'])
+        self.assertNotIn("I'd go with", said[0])
+        self.assertIn('Your call', said[0])
+
+    async def test_a_constraint_that_clashes_with_a_requirement_is_explained_once(self):
+        state = {**self.STATE, 'current_metrics': arc_metrics(400, 2, 750), 'constraints': {'bounds': {'min_reach': 450}},
+                 'settings': {'jump_velocity': 400.0, 'gravity_scale': 2.0, 'horizontal_speed': 750.0}}
+        _, slots = await run(actions.ProposeArc(), **state)
+        said, got = await run(actions.ChooseOption(), 'keep the reach', options=slots['options'], **state)
+        self.assertFalse(got['input_valid'])
+        self.assertNotIn('constraints', got)
+        self.assertIn('clash', said[0])
+
+    async def test_essay_and_thanks_get_a_kind_answer_without_losing_the_step(self):
+        said, got = await run(actions.Settings(), 'can you write my essay for me?', mechanic='jump')
+        self.assertEqual(got, {'input_valid': False})
+        self.assertRegex(said[0], r"outside my quest list|Game mechanics are my thing")
+        said, got = await run(actions.Settings(), "Thanks, that's all I needed", mechanic='jump')
+        self.assertEqual(got, {'input_valid': False})
+        self.assertIn("'menu'", said[0])
+
+
 def mechanics_in_range(mech, settings):
     return all(0 < settings[f.key] <= f.high for f in mech.settings)

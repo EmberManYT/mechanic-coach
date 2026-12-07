@@ -3,7 +3,7 @@ scenario:
   simulation_context: >-
     You are a complete beginner with no game-dev knowledge. A classmate told you to try this bot. You open with
     "my character is slow when it starts running". When asked for values you do not know what they mean, so you
-    say you have no game open. Only after the bot gives an example do you copy it exactly. Your target time is 0.3.
+    say you have no game open. Only after the bot gives an example do you copy it exactly. Your target time to reach top speed is about a fifth shorter than the current time the bot reports; if the bot suggests a number, use it.
     When offered numbered options, pick the first. Write casually, in short sentences.
   goals:
     criteria:

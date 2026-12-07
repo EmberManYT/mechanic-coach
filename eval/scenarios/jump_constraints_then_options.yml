@@ -4,7 +4,7 @@ scenario:
     You are a level designer whose jump feels too sharp. You open with "my jump feels too sharp". When asked for
     values give Jump Z Velocity 400, Gravity Scale 2, horizontal speed 750. Your target apex time is 0.3. When asked
     about constraints say you have a 450-unit gap that the jump must still clear. If the bot offers numbered
-    options, pick the one that keeps the reach. You write casually and do not know the physics.
+    options, pick option 1. You write casually and do not know the physics.
   goals:
     criteria:
       - the bot asks about constraints once, in plain words, and does not ask the developer to choose which value to hold fixed without explaining what each choice trades

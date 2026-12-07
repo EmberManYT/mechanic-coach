@@ -7,7 +7,7 @@ scenario:
   goals:
     criteria:
       - the bot offers two or three options that each reach 45 seconds and says what each one changes
-      - the bot answers the "which is best" question in a sentence or two with a reason, without deciding for the developer
+      - the bot answers the "which is best" question in a sentence or two with a reason, and leaves the final choice to the developer
       - the bot warns when an option changes how the fight feels beyond the time
     assertions:
       - slot_was_set:

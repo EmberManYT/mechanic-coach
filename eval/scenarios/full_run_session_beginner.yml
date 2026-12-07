@@ -3,7 +3,7 @@ scenario:
   simulation_context: >-
     You are a total beginner who has never opened a game engine. You open with "my character feels slow when it
     starts running". Whenever the bot asks for numbers you say you have no game open and ask what to type; when it
-    gives an example you copy it exactly. Your target time to reach top speed is 0.3 seconds. When shown numbered
+    gives an example you copy it exactly. Your target time to reach top speed is about a fifth shorter than the current time the bot reports (if it says 0.29s, you ask for 0.23); if the bot suggests a number, use that. When shown numbered
     options you pick the first one, then say "yes" when asked whether you applied it, then say the measured time was
     0.32 and skip the feedback question. Write short, casual sentences.
   goals:
@@ -17,4 +17,5 @@ scenario:
           - name: mechanic
             value: run
       - action_executed: action_verify_arc
-      - flow_completed: tune_mechanic
+      - flow_completed:
+          flow_id: tune_mechanic

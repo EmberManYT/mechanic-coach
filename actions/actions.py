@@ -100,6 +100,11 @@ async def answer_side_question(dispatcher, tracker, hint, needs_mark=False):
     return True
 
 
+# Requests that have nothing to do with tuning, and sign-offs: answered kindly without losing the step.
+OFF_TOPIC = re.compile(
+    r"\b(?:write|draft|compose|do|finish|solve)\b.{0,30}\b(?:essay|homework|assignment|poem|story|song|cover letter|email|code|report|paper)\b"
+    r"|\b(?:my|an?)\s+(?:essay|homework|assignment)\b", re.I)
+CLOSING = re.compile(r"^\s*(?:ok(?:ay)?[,. ]+)?(?:thanks?(?:\s+you)?|thx|ty|bye|goodbye|that'?s\s+(?:all|it)(?:\s+i\s+needed)?|i'?m\s+done)\b[^?]*$", re.I)
 # "menu", "quit", "go back", "start over": leave whatever is running and return to the base menu.
 MENU = re.compile(
     r"^\s*(?:please\s+)?(?:go\s+)?(?:back\s+to\s+(?:the\s+)?(?:main\s+)?menu|(?:main\s+)?menu|home|quit|exit|cancel|stop|"
@@ -118,6 +123,7 @@ BACK_TO = {
     "observation": ("confirmation", ("decision", "observed")),
     "feedback": ("observation", ("observed", "verification")),
 }
+ASK_BEST = re.compile(r"\b(?:which|what)\b.{0,40}\b(?:best|better|recommend\w*)\b|\bwhat\s+would\s+you\b|\bshould\s+i\b", re.I)
 EXAMPLES = {
     "jump": {"symptom": "too floaty", "settings": "420, 1, 600", "target": "0.3", "observation": "0.31, 88"},
     "combat": {"symptom": "the boss dies too fast", "settings": "2000, 25, 4", "target": "45", "observation": "43"},
@@ -181,12 +187,28 @@ def noted(key, symptom):
     return pick(" Noted: {}.", " Got it, {}.", " I'll take it as {}.").format(mechanics.get(key).symptom_labels[symptom])
 
 
+def suggest_target(mech, tracker):
+    """A target that `target_problem` is guaranteed to accept (about a fifth past the current value), or None."""
+    try:
+        current = tracker.get_slot("current_metrics")[mech.target_metric]
+        way, _ = mech.directions[tracker.get_slot("symptom")]
+    except (KeyError, TypeError):
+        return None
+    low, high = mech.target_range
+    for factor in ((0.8, 0.9, 0.7) if way == "below" else (1.25, 1.1, 1.5)):
+        value = float(f"{current * factor:.2g}")
+        if low <= value <= high and ((way == "below" and value < current) or (way == "above" and value > current)):
+            return value
+    return None
+
+
 def target_problem(mech, tracker, value):
     """Why `value` is not an acceptable target here, or None."""
     current = tracker.get_slot("current_metrics")[mech.target_metric]
     way, message = mech.directions[tracker.get_slot("symptom")]
     if (way == "below" and value >= current) or (way == "above" and value <= current):
-        return message.format(current=mech.fmt_target(current))
+        hint = suggest_target(mech, tracker)
+        return message.format(current=mech.fmt_target(current)) + (f" For example, try {hint:g}." if hint is not None else "")
     if not mech.target_range[0] <= value <= mech.target_range[1]:
         return mech.target_range_error
     return None
@@ -245,6 +267,16 @@ class Collect:
             return [SlotSet("input_valid", False), SlotSet("nav", target)]
         if ABOUT.match(raw(tracker)):
             dispatcher.utter_message(text=INTRO)
+            return invalid()
+        if OFF_TOPIC.search(raw(tracker)):
+            dispatcher.utter_message(text=pick(
+                "That one's outside my quest list, sorry! I only tune game mechanics and explain game terms, so let's get back to yours.",
+                "Ha, I can't help with that one. Game mechanics are my thing, so let's finish yours."))
+            return invalid()
+        if CLOSING.match(raw(tracker)) and not re.search(r"\d", raw(tracker)):
+            dispatcher.utter_message(text=pick(
+                "Anytime! Your progress is safe. Answer the question below to keep going, or say 'menu' to stop here.",
+                "Happy to help! We can pick up right where we left off, or say 'menu' to stop here."))
             return invalid()
         if await answer_side_question(dispatcher, tracker, self.hint_for(tracker), self.free_text):
             return [*invalid(), SlotSet("full_menu", False)]
@@ -373,6 +405,10 @@ class CurrentArc(Action):
 class TargetTime(Collect, Action):
     step = "target"
     def name(self): return "action_record_target_time"
+    def example(self, tracker):
+        hint = suggest_target(mechanic_of(tracker), tracker)
+        return f"{hint:g}" if hint is not None else super().example(tracker)
+
     async def parse(self, dispatcher, tracker, text):
         mech = mechanic_of(tracker)
         fixed = settings_fix(mech, tracker.get_slot("settings"), text)
@@ -460,9 +496,26 @@ class ChooseOption(Collect, Action):
         mech, settings = mechanic_of(tracker), tracker.get_slot("settings")
         opts = tracker.get_slot("options") or []
         added = options.read_constraints(text, mech.key)
-        if added:      # "keep the reach", "don't touch gravity": a constraint, so recalculate with it
+        before = tracker.get_slot("constraints") or {}
+        merged = options.merge(before, added)
+        if added and merged != before:      # "keep the reach", "don't touch gravity": a constraint, so recalculate with it
+            trial = options.build(mech.key, settings, tracker.get_slot("current_metrics"), tracker.get_slot("target_value"),
+                                  merged, mech.settings)
+            if trial["mode"] == "conflict" and opts and not any(o["breaks"] for o in opts):
+                # The new constraint would clash with what is already required: say so once instead of looping on a conflict menu.
+                dispatcher.utter_message(text=(
+                    f"Keeping that would clash with what you already told me ({options._why(before)}). "
+                    f"All {len(opts)} options above already respect it, so the real difference is what else they change. "
+                    f"Say a number from 1 to {len(opts)}, or 'you pick'."))
+                return invalid()
             dispatcher.utter_message(text=pick("Got it, recalculating with that.", "Okay, adding that constraint and recalculating."))
-            return valid(constraints=options.merge(tracker.get_slot("constraints"), added), fix="target")
+            return valid(constraints=merged, fix="target")
+        if ASK_BEST.search(text) and opts:
+            dispatcher.utter_message(text=(
+                f"Depends on what you'd rather keep. Option 1 changes the fewest settings, so it is the least to redo in your game; "
+                f"the notes on each option say what it gives up. "
+                f"Your call: say a number from 1 to {len(opts)}, or 'you pick' and I'll take option 1."))
+            return invalid()
         index = options.pick_option(text, opts)
         if index is None:
             numbers = coach.numbers(text)

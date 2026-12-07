@@ -54,7 +54,7 @@ _WORDS = {
         "braking": r"brak\w*(?:\s*deceleration)?|deceleration|stopping",
     },
 }
-_KEEP = (r"(?:keep|leave|hold|preserve|maintain|retain|stay\s+with|stick\s+(?:with|to))"
+_KEEP = (r"(?:keeps?|keeping|leave|hold|preserve|maintain|retain|stay\s+with|stick\s+(?:with|to))"
          r"|(?:don'?t|do\s+not|can'?t|cannot|won'?t|shouldn'?t|should\s+not|must\s+not|not\s+allowed\s+to)\s+"
          r"(?:\w+\s+){0,2}?(?:touch|change|alter|modify|adjust|move|lower|raise|reduce|increase|mess\s+with)")
 _STAYS = (r"(?:is|are|must|should|has\s+to|have\s+to|needs?\s+to|can|will)?\s*"
@@ -401,6 +401,13 @@ def pick_option(text: str, options: list[dict]) -> int | None:
     clean = (text or "").strip().lower()
     match = re.match(r"^(?:option\s*|number\s*|#\s*)?([1-9])\s*[).]?\s*(?:please|pls|thanks)?\s*$", clean) \
         or re.match(r"^(?:option\s*)?([a-c])\s*[).]?\s*$", clean)
+    if not match:       # "number 1 works for me", "let's go with 2", "I'll take option 3", "the second one"
+        match = re.search(r"\b(?:option|number|no\.?|#|go\s+with|take|pick|choose)\s*([1-9])\b(?![.,]?\d)(?!\s*(?:uu|s\b|sec|%|units?))", clean)
+    if not match:
+        ordinal = re.search(r"\bthe\s+(first|second|third)\s+one\b", clean)
+        if ordinal:
+            index = ("first", "second", "third").index(ordinal.group(1))
+            return index if index < len(options) else None
     if match:
         token = match.group(1)
         index = int(token) - 1 if token.isdigit() else ord(token) - ord("a")

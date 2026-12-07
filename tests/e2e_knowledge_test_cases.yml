@@ -15,7 +15,7 @@ test_cases:
               threshold: 0.80
               utter_source: EnterpriseSearchPolicy
               ground_truth: >-
-                Time to kill (TTK) is how long it takes to defeat a target once damage starts: for one player against one enemy it is the target's health divided by the damage per second the player deals. It is the main lever for pacing. A boss with a very short TTK feels trivial and ends before its phases matter; a very long one feels like a bullet sponge. To change it, scale the boss's health, or the player's damage output. Real fights run longer than the formula because of misses, dodging, and invulnerability windows.
+                Time to kill (TTK) is how many seconds it takes to beat an enemy once you start hitting it. For one player against one boss, it is the boss's health divided by the damage per second the player deals: a boss with 2000 health and a player doing 100 damage per second takes 20 seconds. It decides how a fight feels. If it is too short, the boss falls over before anything interesting happens. If it is too long, the boss feels like a damage sponge, soaking up hits while nothing changes. To change it, raise or lower the boss's health, or the damage the player deals. Real fights last longer than the math says, because players miss, dodge and wait out invulnerable moments.
 
   - test_case: glossary_question_about_jump_terms_is_relevant_and_grounded
     steps:
@@ -75,4 +75,4 @@ test_cases:
               threshold: 0.80
               utter_source: EnterpriseSearchPolicy
               ground_truth: >-
-                Ground friction is how much the floor resists a character's sliding. Low friction feels slippery, like ice; high friction feels grippy and stops quickly. In Unreal it affects how fast the character turns and slows on the ground, and it is the first thing to check if a run does not reach top speed as fast as the maths predicts.
+                Also called: friction, braking friction, slipperiness, traction. Also called: friction, braking friction, slipperiness, traction  Ground friction is how much the floor resists a character's sliding. In Unreal's Character Movement component it affects how fast the character turns and slows on the ground. Low friction feels slippery, like ice; high friction feels grippy and stops quickly. If a run does not reach top speed as quickly as the maths predicts, friction and braking settings are the first things to check.

@@ -2,6 +2,6 @@
 
 Also called: TTK, kill time, fight length
 
-Time to kill (TTK) is how long it takes to defeat a target once damage starts: for one player against one enemy it is the target's health divided by the damage per second the player deals.
+Time to kill (TTK) is how many seconds it takes to beat an enemy once you start hitting it. For one player against one boss, it is the boss's health divided by the damage per second the player deals: a boss with 2000 health and a player doing 100 damage per second takes 20 seconds.
 
-It is the main lever for pacing. A boss with a very short TTK feels trivial and ends before its phases matter; a very long one feels like a bullet sponge. To change it, scale the boss's health, or the player's damage output. Real fights run longer than the formula because of misses, dodging, and invulnerability windows.
+It decides how a fight feels. If it is too short, the boss falls over before anything interesting happens. If it is too long, the boss feels like a damage sponge, soaking up hits while nothing changes. To change it, raise or lower the boss's health, or the damage the player deals. Real fights last longer than the math says, because players miss, dodge and wait out invulnerable moments.

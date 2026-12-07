@@ -35,6 +35,8 @@ flows:
     steps:
       - action: action_start_test
         next:
+          - if: slots.mechanic_known and slots.symptom_known
+            then: settings
           - if: slots.mechanic_known
             then: symptom
           - else: mechanic
@@ -53,6 +55,8 @@ flows:
             then: confirmation
           - if: slots.resume_at = "feedback"
             then: observation
+          - if: slots.mechanic_known and slots.symptom_known
+            then: settings
           - if: slots.mechanic_known
             then: symptom
           - else: mechanic
@@ -67,6 +71,8 @@ flows:
         next:
           - if: slots.nav
             then: navigate
+          - if: slots.input_valid and slots.symptom_known
+            then: settings
           - if: slots.input_valid
             then: symptom
           - else: mechanic

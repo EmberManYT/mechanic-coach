@@ -23,6 +23,10 @@ slots:
     type: bool
     initial_value: false
     mappings: [{type: custom}]
+  symptom_known:
+    type: bool
+    initial_value: false
+    mappings: [{type: custom}]
   symptom:
     type: text
     mappings: [{type: custom}]

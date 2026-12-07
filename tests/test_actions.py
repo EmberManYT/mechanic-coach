@@ -45,7 +45,7 @@ class ActionTests(unittest.IsolatedAsyncioTestCase):
         said, slots = await run(actions.Start(), intent='greet')
         self.assertIn('boss fight', said[0])
         self.assertIn('Hey', said[0])
-        self.assertTrue(all(value is None for key, value in slots.items() if key not in ('workflow_active', 'mechanic_known')))
+        self.assertTrue(all(value is None for key, value in slots.items() if key not in ('workflow_active', 'mechanic_known', 'symptom_known')))
         self.assertIs(slots['workflow_active'], True)
         self.assertIs(slots['mechanic_known'], False)        # nothing named a mechanic: the flow will ask
         said, _ = await run(actions.Start(), intent='new_test')
@@ -61,7 +61,8 @@ class ActionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_pick_mechanic_by_keyword_and_retry(self):
         said, slots = await run(actions.PickMechanic(), 'the boss fight')
-        self.assertEqual(slots, {'input_valid': True, 'mechanic': 'combat', 'mechanic_known': True, 'symptom': None})
+        self.assertEqual(slots, {'input_valid': True, 'mechanic': 'combat', 'mechanic_known': True, 'symptom': None,
+                                 'symptom_known': False})
         self.assertIn('boss', said[0].lower())
         said, slots = await run(actions.PickMechanic(), 'banana')
         self.assertEqual(slots, {'input_valid': False})
@@ -69,6 +70,22 @@ class ActionTests(unittest.IsolatedAsyncioTestCase):
         said, slots = await run(actions.PickMechanic(), 'what is dps?')
         self.assertEqual(slots, {'input_valid': False, 'full_menu': False})
         self.assertIn('Source: mechanic-coach glossary (Damage per second)', said[0])
+
+    async def test_opening_message_with_the_problem_marks_the_symptom_as_known(self):
+        said, slots = await run(actions.Start(), 'tune my jump, it feels too floaty', intent='start_test')
+        self.assertEqual((slots['mechanic'], slots['symptom'], slots['symptom_known']), ('jump', 'too_floaty', True))
+        said, slots = await run(actions.Start(), 'tune my jump', intent='start_test')
+        self.assertFalse(slots['symptom_known'])
+        said, slots = await run(actions.PickMechanic(), 'boss fight, it drags on')
+        self.assertTrue(slots['symptom_known'])
+
+    async def test_corrected_settings_keep_the_target_and_do_not_ask_for_a_new_one(self):
+        settings = {'boss_health': 2000.0, 'damage': 50.0, 'fire_rate': 4.0}
+        said, _ = await run(actions.CurrentArc(), mechanic='combat', symptom='too_short', settings=settings, fix='settings')
+        self.assertIn("I'll keep your target.", said[0])
+        self.assertNotIn('Pick a target', said[0])
+        said, _ = await run(actions.CurrentArc(), mechanic='combat', symptom='too_short', settings=settings)
+        self.assertIn('Pick a target', said[0])
 
     async def test_session_start_greets_before_the_user_speaks(self):
         dispatcher = CollectingDispatcher()
@@ -332,7 +349,7 @@ class BackAndStuckTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(slots, {'input_valid': False})
 
     async def test_navigate_back_forgets_exactly_what_the_returned_step_needs(self):
-        for origin, forgotten in [('settings', {'symptom', 'settings', 'current_metrics'}),
+        for origin, forgotten in [('settings', {'symptom', 'symptom_known', 'settings', 'current_metrics'}),
                                   ('target', {'settings', 'current_metrics', 'target_value'}),
                                   ('confirm', {'target_value', 'options', 'needs_choice', 'proposed_metrics', 'decision'}),
                                   ('observation', {'decision', 'observed'})]:

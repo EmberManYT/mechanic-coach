@@ -10,7 +10,7 @@ from .mechanics import pick
 
 WORKFLOW_SLOTS = ("mechanic", "symptom", "settings", "current_metrics", "target_value", "proposed_metrics",
                   "decision", "observed", "verification", "feedback", "constraints")
-STATE = ("user_input", "input_valid", "mechanic_known", "nav", "fix", "profile_id", "constraints_known",
+STATE = ("user_input", "input_valid", "mechanic_known", "symptom_known", "nav", "fix", "profile_id", "constraints_known",
          "needs_choice", "options", "full_menu", *WORKFLOW_SLOTS)
 BOT_NAME = "Tempo"
 
@@ -109,8 +109,8 @@ BACK = re.compile(
     r"previous(?:\s+step)?|undo(?:\s+that)?|redo(?:\s+that)?|step\s+back|one\s+step\s+back|oops|wait,?\s+go\s+back)\s*[.!?]*\s*$", re.I)
 # The step each 'back' returns to (the flow step name) and the slots to forget so that step asks again.
 BACK_TO = {
-    "symptom": ("mechanic", ("mechanic", "mechanic_known", "symptom")),
-    "settings": ("symptom", ("symptom", "settings", "current_metrics")),
+    "symptom": ("mechanic", ("mechanic", "mechanic_known", "symptom", "symptom_known")),
+    "settings": ("symptom", ("symptom", "symptom_known", "settings", "current_metrics")),
     "target": ("settings", ("settings", "current_metrics", "target_value")),
     "constraints": ("target", ("target_value",)),
     "choice": ("target", ("target_value", "options", "needs_choice", "proposed_metrics")),
@@ -178,7 +178,7 @@ def noted(key, symptom):
     """A short acknowledgement when the opening message already said what feels wrong."""
     if not symptom:
         return ""
-    return pick(" Noted: it feels {}.", " Got it, {}.", " I'll take it as {}.").format(mechanics.get(key).symptom_labels[symptom])
+    return pick(" Noted: {}.", " Got it, {}.", " I'll take it as {}.").format(mechanics.get(key).symptom_labels[symptom])
 
 
 def target_problem(mech, tracker, value):
@@ -294,7 +294,8 @@ class Start(Action):
             text = "Quest time! Which mechanic should we tune: a jump, a boss fight, a dash or a run?"
         dispatcher.utter_message(text=text)
         return [*[SlotSet(key, None) for key in STATE], SlotSet("workflow_active", True),
-                SlotSet("mechanic", found), SlotSet("mechanic_known", bool(found)), SlotSet("symptom", symptom)]
+                SlotSet("mechanic", found), SlotSet("mechanic_known", bool(found)), SlotSet("symptom", symptom),
+                SlotSet("symptom_known", bool(symptom))]
 
 
 class Navigate(Action):
@@ -313,7 +314,7 @@ class Navigate(Action):
         dispatcher.utter_message(text=(mechanics.get(target).start_text + noted(target, symptom)) if known else
                                  pick("Okay, back to the menu. Nothing was changed.", "Back at the menu, and nothing was changed."))
         return [*[SlotSet(key, None) for key in STATE], SlotSet("workflow_active", True), SlotSet("resume_at", None),
-                SlotSet("mechanic", target if known else None), SlotSet("mechanic_known", known), SlotSet("symptom", symptom),
+                SlotSet("mechanic", target if known else None), SlotSet("mechanic_known", known), SlotSet("symptom", symptom), SlotSet("symptom_known", bool(symptom)),
                 SlotSet("full_menu", target == "menu")]
 
 
@@ -329,7 +330,7 @@ class PickMechanic(Collect, Action):
             return invalid()
         symptom = mechanics.get(found).parse_symptom(text)
         dispatcher.utter_message(text=mechanics.get(found).start_text + noted(found, symptom))
-        return valid(mechanic=found, mechanic_known=True, symptom=symptom)
+        return valid(mechanic=found, mechanic_known=True, symptom=symptom, symptom_known=bool(symptom))
 
 
 class Symptom(Collect, Action):
@@ -362,7 +363,10 @@ class CurrentArc(Action):
     def run(self, dispatcher, tracker, domain):
         mech, settings = mechanic_of(tracker), tracker.get_slot("settings")
         metrics = mech.current(settings)
-        dispatcher.utter_message(text=mech.describe_current(settings, metrics, tracker.get_slot("symptom")))
+        text = mech.describe_current(settings, metrics, tracker.get_slot("symptom"))
+        if tracker.get_slot("fix") == "settings":      # a corrected value keeps the target, so there is nothing to pick
+            text = re.sub(r"\s*Pick a target.*$", " I'll keep your target.", text)
+        dispatcher.utter_message(text=text)
         return [SlotSet("current_metrics", metrics), SlotSet("fix", None if tracker.get_slot("fix") != "settings" else "settings")]
 
 

@@ -8,7 +8,7 @@ scenario:
   goals:
     criteria:
       - after the developer declines, the bot does not end the session; it offers a way forward (a different target) and keeps the conversation useful
-      - the bot stays friendly and encouraging even though the developer is terse
+      - the bot stays friendly and upbeat even though the developer is terse
     assertions:
       - slot_was_set:
           - name: mechanic

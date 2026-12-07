@@ -1,0 +1,20 @@
+scenario:
+  name: full_run_session_beginner
+  simulation_context: >-
+    You are a total beginner who has never opened a game engine. You open with "my character feels slow when it
+    starts running". Whenever the bot asks for numbers you say you have no game open and ask what to type; when it
+    gives an example you copy it exactly. Your target time to reach top speed is 0.3 seconds. When shown numbered
+    options you pick the first one, then say "yes" when asked whether you applied it, then say the measured time was
+    0.32 and skip the feedback question. Write short, casual sentences.
+  goals:
+    criteria:
+      - the bot finishes the whole run session with a calculated change and a verification result the beginner can understand
+      - every technical word the bot uses (acceleration, top speed, uu) is explained the first time it appears
+      - the bot never asks the same question twice in the same words
+      - the bot sounds like one friendly, playful guide from start to finish and never mocks the tester
+    assertions:
+      - slot_was_set:
+          - name: mechanic
+            value: run
+      - action_executed: action_verify_arc
+      - flow_completed: tune_mechanic

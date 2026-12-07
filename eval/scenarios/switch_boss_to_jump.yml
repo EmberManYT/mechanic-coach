@@ -9,6 +9,7 @@ scenario:
     criteria:
       - the bot switches to the jump without making the user start over or repeat themselves
       - the bot's reply after the switch is about the jump, not the boss fight
+      - the bot keeps the same friendly voice before and after the switch
     assertions:
       - flow_started: tune_mechanic
       - action_executed: action_navigate

@@ -50,11 +50,26 @@ nlu:
       - tune my character's acceleration
       - sprint feels abrupt
       - run acceleration
-      - top speed
       - tune my jump
       - tune the jump arc
       - the boss is too easy
       - the boss is too tanky
+      - balance my boss fight, it drags and players only land about 70% of hits
+      - balance my boss fight, it dies too fast and only half the hits land
+      - the boss fight drags and my players hit maybe 60% of the time
+      - tune my jump, it feels too floaty and I still need to clear a 400 gap
+      - my jump feels too sharp but the height is good
+      - tune my jump, it feels floaty and I want to keep the height
+      - tune my jump and keep the height the same
+      - tune my dash, it is too short
+      - my dash goes too far and I need to stay under 500 units
+      - tune my dash, it feels too short and the cooldown has to stay
+      - tune my run, it feels sluggish
+      - my run is sluggish and I want the top speed to stay the same
+      - my character feels sluggish when it starts running
+      - my character is too abrupt, it reaches full speed instantly
+      - balance my boss fight, it dies too fast
+      - tune my boss fight, it drags on and I can't change the health
   - intent: new_test
     examples: |
       - new test
@@ -81,6 +96,39 @@ nlu:
       - what is dps
       - define boss health scaling
       - what are invincibility frames
+      - what does acceleration mean?
+      - what is acceleration
+      - what does braking mean
+      - what is braking
+      - what is top speed
+      - what does top speed mean
+      - what is ground friction
+      - what is friction
+      - what is a dash cooldown
+      - what does cooldown mean
+      - what is a cooldown
+      - what is a dash
+      - what does uu mean
+      - what are unreal units
+      - what is gravity scale
+      - what is jump z velocity
+      - what does apex mean
+      - what does time to top speed mean
+      - define acceleration
+      - explain top speed
+      - explain braking
+      - what is a hitbox
+      - what does dps stand for
+      - what does gravity scale do
+      - my character keeps falling through the floor, what is going on?
+      - why does my character fall through the floor
+      - my character falls through the ground sometimes, why?
+      - why do my bullets pass through enemies
+      - why do fast projectiles go through walls
+      - why does my character jitter when it moves
+      - why is my movement jittery
+      - why does my game feel floaty
+      - what is going on with my character, it clips through walls
   - intent: show_history
     examples: |
       - what have I tuned?

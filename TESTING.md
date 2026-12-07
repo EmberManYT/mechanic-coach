@@ -47,6 +47,8 @@ If a text-matching assertion fails after you reword a message, the wording chang
 
 ## 3. Simulation & Evaluation (Session 9)
 
+Step-by-step commands and a paste-ready Claude Code prompt are in `EVALUATION.md`.
+
 ```sh
 uv run rasa run --inspect --model models/mechanic-coach.tar.gz --endpoints endpoints.yml --credentials credentials.yml
 # in a second terminal, with Claude Code or the Rasa simulation command from Session 9:
@@ -61,12 +63,15 @@ uv run rasa run --inspect --model models/mechanic-coach.tar.gz --endpoints endpo
 | `off_topic_and_term_questions_mid_session` | asks a term, then an unrelated favour | answers, declines kindly, returns to the question |
 | `boss_options_no_constraints` | no constraints, asks which option is best | 2 to 3 options, honest tradeoff, no deciding for them |
 | `jump_constraints_then_options` | 450-unit gap to clear | values respect the gap and say so |
+| `full_run_session_beginner` | a beginner finishes a run session | whole session, terms explained, one voice |
 | `boss_vague_opener`, `switch_boss_to_jump`, `newcomer_asks_term`, `dash_failure_path_decline_then_recover`, `vague_floor_problem_kb` | earlier scenarios | routing, switching, glossary, recovery, knowledge base |
 
 Run each at least 3 times: LLM simulations vary. A criterion that fails once in three is a wording problem worth
 fixing; one that fails every time is a bug. Paste failing transcripts into the next fix session.
 
 ## 4. Human test (zero-knowledge peer)
+
+Your own scripted run-through with exact inputs and expected replies is `MANUAL_TEST.md`. The checklist below is for the classmate.
 
 Give the tester only: the URL or terminal, and "Try to tune something about a game character. Say aloud whenever you
 are unsure what to type." Do not explain anything. Watch, do not help, and tick:

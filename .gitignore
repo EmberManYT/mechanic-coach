@@ -30,3 +30,14 @@ e2e_coverage_results/
 .vscode/
 train.log
 test-conversations.log
+
+# Local data and clutter that should not be submitted
+data/profiles.db
+.backup*/
+_to_delete/
+*.zip
+*.tar
+.pytest_cache/
+.ruff_cache/
+.idea/
+Thumbs.db

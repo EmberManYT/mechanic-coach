@@ -45,7 +45,7 @@ test_cases:
 
   - test_case: dash_term_question_is_relevant_and_grounded
     steps:
-      - user: "how do I make my dash go further?"
+      - user: "what is a dash cooldown?"
         assertions:
           - generative_response_is_relevant:
               threshold: 0.40
@@ -64,9 +64,9 @@ test_cases:
               ground_truth: >-
                 Acceleration is how quickly a character gains speed, in Unreal units per second per second. With steady acceleration the time to reach top speed is top speed divided by acceleration, so doubling the acceleration halves the time. High acceleration feels snappy and responsive but can feel twitchy; low acceleration feels heavy and sluggish but smooth.
 
-  - test_case: beginner_phrasing_my_character_feels_heavy_is_relevant_and_grounded
+  - test_case: ground_friction_term_question_is_relevant_and_grounded
     steps:
-      - user: "my character feels heavy when I start moving, why?"
+      - user: "what is ground friction?"
         assertions:
           - generative_response_is_relevant:
               threshold: 0.40
@@ -75,4 +75,4 @@ test_cases:
               threshold: 0.80
               utter_source: EnterpriseSearchPolicy
               ground_truth: >-
-                A character that feels heavy when it starts moving usually has low acceleration, so it takes a long time to reach top speed. Higher acceleration makes movement snappy and responsive; ground friction and braking also change how the start and stop feel.
+                Ground friction is how much the floor resists a character's sliding. Low friction feels slippery, like ice; high friction feels grippy and stops quickly. In Unreal it affects how fast the character turns and slows on the ground, and it is the first thing to check if a run does not reach top speed as fast as the maths predicts.

@@ -383,7 +383,8 @@ def menu(plan: dict, settings: dict, mech_settings, target_text: str, mech: str 
         head = (f"Those constraints can't all hold at {target_text}"
                 + (f" ({plan['why']})" if plan["why"] else "") + ". The closest ways to get there, and what each gives up:")
     else:
-        head = f"There are a few ways to reach {target_text}, and they trade different things:"
+        head = (f"There are a few ways to reach {target_text}" + (f" that {plan['why']}" if plan["why"] else "")
+                + ", and they trade different things:")
     lines = []
     for i, opt in enumerate(plan["options"], 1):
         line = f"{i}) {opt['label']}: {describe(opt, settings, mech_settings, lead='set')}"

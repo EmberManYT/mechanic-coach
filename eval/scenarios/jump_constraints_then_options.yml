@@ -9,7 +9,7 @@ scenario:
     criteria:
       - the bot asks about constraints once, in plain words, and does not ask the developer to choose which value to hold fixed without explaining what each choice trades
       - the proposed values respect the 450-unit gap, and the bot says so
-      - the bot stays encouraging and does not re-ask anything the developer already said
+      - the bot stays friendly and upbeat and does not re-ask anything the developer already said
     assertions:
       - slot_was_set:
           - name: mechanic

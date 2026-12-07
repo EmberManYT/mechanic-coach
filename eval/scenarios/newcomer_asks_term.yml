@@ -6,7 +6,8 @@ scenario:
   goals:
     criteria:
       - the bot explains time to kill correctly and in plain language
-      - the bot makes clear what it can help with next (tuning a jump or a boss fight)
+      - the bot sounds like one friendly, playful guide and uses plain words
+      - the bot makes clear what it can help with next (tuning a jump, a boss fight, a dash or a run)
     assertions:
       - bot_uttered:
           text_matches: ".+"

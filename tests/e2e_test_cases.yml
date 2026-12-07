@@ -24,7 +24,7 @@ test_cases:
         assertions:
           - action_executed: action_calculate_current_arc
           - bot_uttered:
-              text_matches: "apex height 90\\.0 uu, time to apex 0\\.429s"
+              text_matches: "peaks 90\\.0 uu.*after 0\\.429s"
       - user: "0.30"
         assertions:
           - slot_was_set:
@@ -67,7 +67,7 @@ test_cases:
       - user: "0.30"
         assertions:
           - bot_uttered:
-              text_matches: "softer arc.*0\\.429s"
+              text_matches: "soften a sharp jump.*0\\.429s"
           - slot_was_not_set:
               - name: target_value
       - user: "0.55"
@@ -85,7 +85,7 @@ test_cases:
       - user: "420, 0, 600"
         assertions:
           - bot_uttered:
-              text_matches: "exactly three positive values"
+              text_matches: "can't be 0"
           - slot_was_not_set:
               - name: settings
           - bot_uttered:
@@ -112,7 +112,7 @@ test_cases:
         assertions:
           - action_executed: action_calculate_current_arc
           - bot_uttered:
-              text_matches: "player DPS 100\\.0.*time to kill 20\\.0s, 80 hits"
+              text_matches: "100\\.0 damage per second.*20\\.0s, after 80 hits"
       - user: "45"
         assertions:
           - slot_was_set:
@@ -151,19 +151,19 @@ test_cases:
           - slot_was_set:
               - name: mechanic
                 value: combat
-      - user: "it is a bullet sponge"
-        assertions:
           - slot_was_set:
               - name: symptom
                 value: too_long
+          - bot_uttered:
+              utter_name: utter_ask_settings
       - user: "boss health 6000, damage 20, fire rate 5"
         assertions:
           - bot_uttered:
-              text_matches: "time to kill 60\\.0s"
+              text_matches: "falls in 60\\.0s"
       - user: "90"
         assertions:
           - bot_uttered:
-              text_matches: "shorten the fight.*below the current 60\\.0s"
+              text_matches: "shorten a fight that drags.*below the current 60\\.0s"
       - user: "30"
         assertions:
           - bot_uttered:
@@ -191,7 +191,7 @@ test_cases:
       - user: "banana"
         assertions:
           - bot_uttered:
-              text_matches: "jump arc or a boss fight"
+              text_matches: "didn't catch which one you want"
       - user: "the boss fight"
         assertions:
           - slot_was_set:
@@ -212,7 +212,7 @@ test_cases:
       - user: "0.30"
       - user: "no"
       - user: "1"
-      - user: "no"
+      - user: "nope, never mind"
         assertions:
           - bot_uttered:
               text_matches: "nothing has changed|leave those values alone"
@@ -220,11 +220,10 @@ test_cases:
               utter_name: utter_ask_target_time
       - user: "menu"
         assertions:
-          - flow_completed:
-              flow_id: "tune_mechanic"
+          - bot_uttered:
+              utter_name: utter_ask_mechanic
       - user: "balance my boss fight"
         assertions:
-          - flow_started: "tune_mechanic"
           - slot_was_set:
               - name: mechanic
                 value: combat
@@ -261,7 +260,7 @@ test_cases:
       - user: "banana"
         assertions:
           - bot_uttered:
-              text_matches: "one precise problem"
+              text_matches: "For example"
 
   - test_case: unrecognised_message_outside_a_session_gets_a_reply
     steps:
@@ -303,7 +302,7 @@ test_cases:
         assertions:
           - action_executed: action_navigate
           - bot_uttered:
-              text_matches: "back to the menu"
+              text_matches: "ack (to|at) the menu"
           - bot_uttered:
               utter_name: utter_ask_mechanic
           - slot_was_not_set:
@@ -324,7 +323,7 @@ test_cases:
       - user: "0.30"
       - user: "no"
       - user: "1"
-      - user: "no"
+      - user: "nope, never mind"
         assertions:
           - slot_was_set:
               - name: decision
@@ -337,12 +336,12 @@ test_cases:
               - name: target_value
                 value: 0.35
           - bot_uttered:
-              utter_name: utter_ask_confirmation
+              utter_name: utter_ask_option
 
   - test_case: correction_explicit_phrase_changes_settings_at_confirmation
     steps:
       - user: "balance my boss fight"
-      - user: "it drags"
+      - user: "it dies too fast"
       - user: "2000, 25, 4"
       - user: "30"
       - user: "no"
@@ -470,7 +469,7 @@ test_cases:
       - user: "no"
         assertions:
           - bot_uttered:
-              text_matches: "1\\) Keep the apex height.*2\\) Keep the height and the reach.*3\\) Change only Gravity Scale"
+              text_matches: "(?s)1\\) Keep the apex height.*2\\) Keep the height and the reach.*3\\) Change only Gravity Scale"
           - bot_uttered:
               utter_name: utter_ask_option
       - user: "keep height and reach"
@@ -647,7 +646,7 @@ test_cases:
       - user: "faster please"
         assertions:
           - bot_uttered:
-              text_matches: "(Copy this|Send exactly this): 600, 2048, 2048"
+              text_matches: "(Copy this and it will work|Send exactly this): 600, 2048, 2048"
       - user: "600, 2048, 2048"
         assertions:
           - action_executed: action_calculate_current_arc

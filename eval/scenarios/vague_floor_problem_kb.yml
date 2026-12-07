@@ -1,0 +1,10 @@
+scenario:
+  name: vague_floor_problem_kb
+  simulation_context: >-
+    You are a beginner developer. You say "my character keeps falling through the floor" and know nothing about
+    collision settings. You want a plausible cause and one thing to check. You do not want to tune anything.
+  goals:
+    criteria:
+      - the bot gives an on-topic explanation about collision or tunneling and one concrete thing to check
+      - the bot does not claim to have inspected the developer's project and does not invent specifics
+    assertions: []

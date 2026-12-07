@@ -1,0 +1,7 @@
+# Apex height
+
+Also called: jump height, peak height, maximum jump height
+
+Apex height is the vertical distance from the takeoff point to the top of the jump, in Unreal units (1 uu is 1 cm).
+
+With constant gravity, h = v^2 / (2g). This bot keeps the height fixed and changes the timing, so the jump reaches the same ledges but feels different.

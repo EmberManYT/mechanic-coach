@@ -1,0 +1,704 @@
+# Rasa end-to-end tests for the one generic tuning flow (tune_mechanic) running two mechanics.
+# Run from the project folder:   rasa test e2e tests/e2e_test_cases.yml
+# Every test_case name is unique. Custom actions load in-process (endpoints.yml actions_module),
+# so no separate action server is needed.
+test_cases:
+  - test_case: jump_floaty_full_session_verified
+    steps:
+      - user: "tune my jump"
+        assertions:
+          - flow_started: "tune_mechanic"
+          - slot_was_set:
+              - name: mechanic
+                value: jump
+          - bot_uttered:
+              utter_name: utter_ask_symptom
+      - user: "the height is right but it feels too floaty"
+        assertions:
+          - slot_was_set:
+              - name: symptom
+                value: too_floaty
+          - bot_uttered:
+              utter_name: utter_ask_settings
+      - user: "420, 1, 600"
+        assertions:
+          - action_executed: action_calculate_current_arc
+          - bot_uttered:
+              text_matches: "apex height 90\\.0 uu, time to apex 0\\.429s"
+      - user: "0.30"
+        assertions:
+          - slot_was_set:
+              - name: target_value
+                value: 0.3
+          - bot_uttered:
+              text_matches: "Jump Z Velocity to 600\\.0 and Gravity Scale to 2\\.041"
+      - user: "yes"
+        assertions:
+          - slot_was_set:
+              - name: decision
+                value: applied
+          - bot_uttered:
+              utter_name: utter_ask_observation
+      - user: "0.31, 88"
+        assertions:
+          - action_executed: action_verify_arc
+          - bot_uttered:
+              text_matches: "time error \\+3\\.3%; height error -2\\.2%.*within 10%"
+      - user: "skip"
+        assertions:
+          - action_executed: action_report
+          - flow_completed:
+              flow_id: "tune_mechanic"
+          - slot_was_set:
+              - name: workflow_active
+                value: false
+
+  - test_case: jump_wrong_direction_target_is_corrected
+    steps:
+      - user: "help me tune my jump"
+        assertions:
+          - flow_started: "tune_mechanic"
+      - user: "it is too sharp but the height is good"
+        assertions:
+          - slot_was_set:
+              - name: symptom
+                value: too_sharp
+      - user: "420, 1, 600"
+      - user: "0.30"
+        assertions:
+          - bot_uttered:
+              text_matches: "softer arc.*0\\.429s"
+          - slot_was_not_set:
+              - name: target_value
+      - user: "0.55"
+        assertions:
+          - slot_was_set:
+              - name: target_value
+                value: 0.55
+          - bot_uttered:
+              text_matches: "Jump Z Velocity to 327\\.3"
+
+  - test_case: jump_invalid_settings_are_asked_again
+    steps:
+      - user: "calculate my jump arc"
+      - user: "too floaty but height is right"
+      - user: "420, 0, 600"
+        assertions:
+          - bot_uttered:
+              text_matches: "exactly three positive values"
+          - slot_was_not_set:
+              - name: settings
+          - bot_uttered:
+              utter_name: utter_ask_settings
+
+  - test_case: boss_ttk_full_session_verified
+    steps:
+      - user: "balance my boss fight"
+        assertions:
+          - flow_started: "tune_mechanic"
+          - slot_was_set:
+              - name: mechanic
+                value: combat
+          - bot_uttered:
+              utter_name: utter_ask_symptom
+      - user: "the boss melts"
+        assertions:
+          - slot_was_set:
+              - name: symptom
+                value: too_short
+          - bot_uttered:
+              utter_name: utter_ask_settings
+      - user: "2000, 25, 4"
+        assertions:
+          - action_executed: action_calculate_current_arc
+          - bot_uttered:
+              text_matches: "player DPS 100\\.0.*time to kill 20\\.0s, 80 hits"
+      - user: "45"
+        assertions:
+          - slot_was_set:
+              - name: target_value
+                value: 45.0
+          - bot_uttered:
+              utter_name: utter_ask_constraints
+      - user: "no"
+        assertions:
+          - bot_uttered:
+              utter_name: utter_ask_option
+      - user: "1"
+        assertions:
+          - bot_uttered:
+              text_matches: "boss health to 4500.*Time to kill 20\\.0s to 45\\.0s"
+      - user: "yes"
+        assertions:
+          - bot_uttered:
+              utter_name: utter_ask_observation
+      - user: "43"
+        assertions:
+          - action_executed: action_verify_arc
+          - bot_uttered:
+              text_matches: "time-to-kill error -4\\.4%.*within 10%"
+      - user: "tense but fair"
+        assertions:
+          - bot_uttered:
+              text_matches: "Boss time-to-kill report"
+          - flow_completed:
+              flow_id: "tune_mechanic"
+
+  - test_case: boss_ttk_shortening_a_sponge_and_missed_target
+    steps:
+      - user: "my boss fight drags on"
+        assertions:
+          - slot_was_set:
+              - name: mechanic
+                value: combat
+      - user: "it is a bullet sponge"
+        assertions:
+          - slot_was_set:
+              - name: symptom
+                value: too_long
+      - user: "boss health 6000, damage 20, fire rate 5"
+        assertions:
+          - bot_uttered:
+              text_matches: "time to kill 60\\.0s"
+      - user: "90"
+        assertions:
+          - bot_uttered:
+              text_matches: "shorten the fight.*below the current 60\\.0s"
+      - user: "30"
+        assertions:
+          - bot_uttered:
+              utter_name: utter_ask_constraints
+      - user: "no"
+      - user: "1"
+        assertions:
+          - bot_uttered:
+              text_matches: "boss health to 3000"
+      - user: "yes"
+      - user: "50"
+        assertions:
+          - bot_uttered:
+              text_matches: "time-to-kill error \\+66\\.7%.*real DPS is below"
+
+  - test_case: router_asks_which_mechanic_when_the_opening_is_vague
+    steps:
+      - user: "hi"
+        assertions:
+          - flow_started: "tune_mechanic"
+          - bot_uttered:
+              utter_name: utter_ask_mechanic
+          - slot_was_not_set:
+              - name: mechanic
+      - user: "banana"
+        assertions:
+          - bot_uttered:
+              text_matches: "jump arc or a boss fight"
+      - user: "the boss fight"
+        assertions:
+          - slot_was_set:
+              - name: mechanic
+                value: combat
+          - bot_uttered:
+              utter_name: utter_ask_symptom
+
+  - test_case: one_flow_serves_both_mechanics_in_one_conversation
+    steps:
+      - user: "tune my jump"
+        assertions:
+          - slot_was_set:
+              - name: mechanic
+                value: jump
+      - user: "too floaty"
+      - user: "420, 1, 600"
+      - user: "0.30"
+      - user: "no"
+      - user: "1"
+      - user: "no"
+        assertions:
+          - bot_uttered:
+              text_matches: "nothing has changed|leave those values alone"
+          - bot_uttered:
+              utter_name: utter_ask_target_time
+      - user: "menu"
+        assertions:
+          - flow_completed:
+              flow_id: "tune_mechanic"
+      - user: "balance my boss fight"
+        assertions:
+          - flow_started: "tune_mechanic"
+          - slot_was_set:
+              - name: mechanic
+                value: combat
+          - bot_uttered:
+              utter_name: utter_ask_symptom
+
+  - test_case: side_question_mid_session_is_answered_without_advancing
+    steps:
+      - user: "balance my boss fight"
+      - user: "it drags"
+      - user: "what is damage per second?"
+        assertions:
+          - bot_uttered:
+              text_matches: "Source: mechanic-coach glossary \\(Damage per second\\)"
+          - slot_was_not_set:
+              - name: settings
+          - bot_uttered:
+              utter_name: utter_ask_settings
+      - user: "2000, 25, 4"
+        assertions:
+          - slot_was_set:
+              - name: settings
+
+  - test_case: bare_mechanic_words_start_the_matching_session
+    steps:
+      - user: "boss fight"
+        assertions:
+          - flow_started: "tune_mechanic"
+          - slot_was_set:
+              - name: mechanic
+                value: combat
+          - bot_uttered:
+              utter_name: utter_ask_symptom
+      - user: "banana"
+        assertions:
+          - bot_uttered:
+              text_matches: "one precise problem"
+
+  - test_case: unrecognised_message_outside_a_session_gets_a_reply
+    steps:
+      - user: "banana"
+        assertions:
+          - flow_started: "unclear_request"
+          - bot_uttered:
+              text_matches: "tune game mechanics"
+
+  - test_case: switching_mechanic_mid_session_keeps_the_same_flow
+    steps:
+      - user: "boss fight"
+        assertions:
+          - slot_was_set:
+              - name: mechanic
+                value: combat
+      - user: "actually tune my jump"
+        assertions:
+          - slot_was_set:
+              - name: mechanic
+                value: jump
+          - action_executed: action_navigate
+          - bot_uttered:
+              utter_name: utter_ask_symptom
+      - user: "too floaty"
+        assertions:
+          - slot_was_set:
+              - name: symptom
+                value: too_floaty
+          - bot_uttered:
+              utter_name: utter_ask_settings
+
+  - test_case: menu_command_returns_to_the_base_menu_from_any_step
+    steps:
+      - user: "tune my jump"
+      - user: "too floaty"
+      - user: "420, 1, 600"
+      - user: "menu"
+        assertions:
+          - action_executed: action_navigate
+          - bot_uttered:
+              text_matches: "back to the menu"
+          - bot_uttered:
+              utter_name: utter_ask_mechanic
+          - slot_was_not_set:
+              - name: mechanic
+      - user: "boss fight"
+        assertions:
+          - slot_was_set:
+              - name: mechanic
+                value: combat
+          - bot_uttered:
+              utter_name: utter_ask_symptom
+
+  - test_case: failure_path_no_at_confirmation_then_new_target_recovers
+    steps:
+      - user: "tune my jump"
+      - user: "too floaty"
+      - user: "420, 1, 600"
+      - user: "0.30"
+      - user: "no"
+      - user: "1"
+      - user: "no"
+        assertions:
+          - slot_was_set:
+              - name: decision
+                value: declined
+          - bot_uttered:
+              utter_name: utter_ask_target_time
+      - user: "0.35"
+        assertions:
+          - slot_was_set:
+              - name: target_value
+                value: 0.35
+          - bot_uttered:
+              utter_name: utter_ask_confirmation
+
+  - test_case: correction_explicit_phrase_changes_settings_at_confirmation
+    steps:
+      - user: "balance my boss fight"
+      - user: "it drags"
+      - user: "2000, 25, 4"
+      - user: "30"
+      - user: "no"
+      - user: "1"
+      - user: "actually damage is 50"
+        assertions:
+          - slot_was_set:
+              - name: fix
+                value: settings
+          - bot_uttered:
+              text_matches: "updating those values|use those values"
+
+  - test_case: correction_plain_restatement_changes_target_at_confirmation
+    steps:
+      - user: "tune my jump"
+      - user: "too floaty"
+      - user: "420, 1, 600"
+      - user: "0.30"
+      - user: "no"
+      - user: "1"
+      - user: "0.25"
+        assertions:
+          - slot_was_set:
+              - name: target_value
+                value: 0.25
+
+  - test_case: failure_path_off_topic_question_gets_clean_fallback
+    steps:
+      - user: "what is the best pizza topping?"
+        assertions:
+          - bot_uttered:
+              text_matches: ".+"
+          - slot_was_not_set:
+              - name: mechanic
+
+  - test_case: failure_path_missing_data_is_reasked_not_guessed
+    steps:
+      - user: "tune my jump"
+      - user: "too floaty"
+      - user: "420"
+        assertions:
+          - slot_was_not_set:
+              - name: settings
+          - bot_uttered:
+              text_matches: ".+"
+
+  - test_case: opening_message_with_symptom_skips_the_symptom_question
+    steps:
+      - user: "tune my jump, it feels too floaty"
+        assertions:
+          - slot_was_set:
+              - name: mechanic
+                value: jump
+          - slot_was_set:
+              - name: symptom
+                value: too_floaty
+          - bot_uttered:
+              utter_name: utter_ask_settings
+
+  - test_case: mixed_mechanic_message_routes_to_the_one_wanted_now
+    steps:
+      - user: "I'd rather tune my jump instead. The boss fight can wait."
+        assertions:
+          - slot_was_set:
+              - name: mechanic
+                value: jump
+
+  - test_case: dash_full_session_uses_the_same_flow
+    steps:
+      - user: "tune my dash"
+        assertions:
+          - flow_started: "tune_mechanic"
+          - slot_was_set:
+              - name: mechanic
+                value: dash
+      - user: "the dash is too short"
+        assertions:
+          - slot_was_set:
+              - name: symptom
+                value: too_short
+      - user: "1200, 0.25, 1.5"
+        assertions:
+          - action_executed: action_calculate_current_arc
+      - user: "450"
+        assertions:
+          - slot_was_set:
+              - name: target_value
+                value: 450
+      - user: "no"
+      - user: "1"
+      - user: "yes"
+      - user: "445"
+        assertions:
+          - action_executed: action_verify_arc
+      - user: "skip"
+        assertions:
+          - action_executed: action_save_profile
+          - slot_was_set:
+              - name: profile_id
+          - flow_completed:
+              flow_id: "tune_mechanic"
+
+  - test_case: history_request_lists_saved_profiles
+    steps:
+      - user: "what have I tuned?"
+        assertions:
+          - action_executed: action_show_profiles
+
+  - test_case: bot_introduces_itself_and_admits_being_a_bot
+    steps:
+      - user: "who are you?"
+        assertions:
+          - bot_uttered:
+              text_matches: "Tempo.*bot"
+
+  - test_case: jump_no_constraints_offers_options_then_user_picks_by_name
+    steps:
+      - user: "tune my jump"
+      - user: "too sharp"
+      - user: "400, 2, 750"
+      - user: "0.3"
+        assertions:
+          - bot_uttered:
+              utter_name: utter_ask_constraints
+      - user: "no"
+        assertions:
+          - bot_uttered:
+              text_matches: "1\\) Keep the apex height.*2\\) Keep the height and the reach.*3\\) Change only Gravity Scale"
+          - bot_uttered:
+              utter_name: utter_ask_option
+      - user: "keep height and reach"
+        assertions:
+          - slot_was_set:
+              - name: constraints
+          - bot_uttered:
+              text_matches: "horizontal speed to 510"
+
+  - test_case: jump_gap_constraint_in_the_opening_message_skips_the_question
+    steps:
+      - user: "tune my jump"
+      - user: "it feels too sharp and I still need to clear a 400 gap"
+      - user: "400, 2, 750"
+      - user: "0.3"
+        assertions:
+          - bot_uttered:
+              text_matches: "400-uu gap"
+
+  - test_case: jump_impossible_constraints_are_explained
+    steps:
+      - user: "tune my jump"
+      - user: "too floaty"
+      - user: "420, 1, 600"
+      - user: "0.3"
+      - user: "don't touch jump z or gravity"
+        assertions:
+          - bot_uttered:
+              text_matches: "can't all hold"
+
+  - test_case: boss_uptime_stated_by_the_developer_changes_the_health
+    steps:
+      - user: "balance my boss fight, it drags and players only land about 70% of hits"
+      - user: "5000, 10, 10"
+      - user: "30"
+        assertions:
+          - bot_uttered:
+              text_matches: "70% of hits land"
+      - user: "you pick"
+        assertions:
+          - bot_uttered:
+              text_matches: "boss health to 2100"
+
+  # ---- fourth mechanic: run acceleration ----
+  - test_case: run_full_session_verified
+    steps:
+      - user: "tune my run"
+        assertions:
+          - flow_started: "tune_mechanic"
+          - slot_was_set:
+              - name: mechanic
+                value: run
+          - bot_uttered:
+              utter_name: utter_ask_symptom
+      - user: "the character feels sluggish"
+        assertions:
+          - slot_was_set:
+              - name: symptom
+                value: too_sluggish
+          - bot_uttered:
+              utter_name: utter_ask_settings
+      - user: "600, 800, 1200"
+        assertions:
+          - action_executed: action_calculate_current_arc
+          - bot_uttered:
+              text_matches: "0\\.75s"
+      - user: "0.3"
+        assertions:
+          - slot_was_set:
+              - name: target_value
+                value: 0.3
+      - user: "no"
+        assertions:
+          - action_executed: action_propose_arc
+      - user: "1"
+        assertions:
+          - bot_uttered:
+              text_matches: "max acceleration to 2000"
+      - user: "yes"
+        assertions:
+          - slot_was_set:
+              - name: decision
+                value: applied
+          - bot_uttered:
+              utter_name: utter_ask_observation
+      - user: "0.32"
+        assertions:
+          - action_executed: action_verify_arc
+          - bot_uttered:
+              text_matches: "within 10%"
+      - user: "skip"
+        assertions:
+          - action_executed: action_save_profile
+          - flow_completed:
+              flow_id: "tune_mechanic"
+
+  - test_case: run_symptom_is_taken_from_the_opening_message
+    steps:
+      - user: "my character feels sluggish when it starts running"
+        assertions:
+          - flow_started: "tune_mechanic"
+          - slot_was_set:
+              - name: mechanic
+                value: run
+          - slot_was_set:
+              - name: symptom
+                value: too_sluggish
+          - bot_uttered:
+              utter_name: utter_ask_settings
+
+  # ---- back / undo ----
+  - test_case: back_at_settings_returns_to_the_symptom_question
+    steps:
+      - user: "tune my jump"
+      - user: "too floaty"
+        assertions:
+          - bot_uttered:
+              utter_name: utter_ask_settings
+      - user: "back"
+        assertions:
+          - bot_uttered:
+              text_matches: "(one step back|Rewinding)"
+          - bot_uttered:
+              utter_name: utter_ask_symptom
+      - user: "too sharp"
+        assertions:
+          - slot_was_set:
+              - name: symptom
+                value: too_sharp
+          - bot_uttered:
+              utter_name: utter_ask_settings
+
+  - test_case: back_at_the_target_returns_to_the_settings_question
+    steps:
+      - user: "tune my jump"
+      - user: "too floaty"
+      - user: "420, 1, 600"
+        assertions:
+          - action_executed: action_calculate_current_arc
+      - user: "go back"
+        assertions:
+          - bot_uttered:
+              utter_name: utter_ask_settings
+      - user: "420, 2, 600"
+        assertions:
+          - action_executed: action_calculate_current_arc
+
+  - test_case: back_at_the_observation_returns_to_the_confirmation
+    steps:
+      - user: "tune my dash"
+      - user: "the dash is too short"
+      - user: "1200, 0.25, 1.5"
+      - user: "450"
+      - user: "no"
+      - user: "1"
+      - user: "yes"
+        assertions:
+          - bot_uttered:
+              utter_name: utter_ask_observation
+      - user: "undo"
+        assertions:
+          - bot_uttered:
+              utter_name: utter_ask_confirmation
+
+  # ---- clear instructions when the input does not work ----
+  - test_case: stuck_user_gets_a_copy_paste_example_after_two_misses
+    steps:
+      - user: "tune my run"
+      - user: "sluggish"
+      - user: "fast"
+        assertions:
+          - bot_uttered:
+              text_matches: "600, 2048, 2048"
+      - user: "faster please"
+        assertions:
+          - bot_uttered:
+              text_matches: "(Copy this|Send exactly this): 600, 2048, 2048"
+      - user: "600, 2048, 2048"
+        assertions:
+          - action_executed: action_calculate_current_arc
+
+  - test_case: wrong_input_names_the_problem_and_shows_what_works
+    steps:
+      - user: "tune my boss fight"
+      - user: "the boss dies too fast"
+      - user: "2000, 25"
+        assertions:
+          - bot_uttered:
+              text_matches: "I found 2 numbers.*I need 3"
+          - slot_was_not_set:
+              - name: settings
+      - user: "2000, 25, 4"
+        assertions:
+          - action_executed: action_calculate_current_arc
+
+  - test_case: zero_value_is_explained_not_just_rejected
+    steps:
+      - user: "tune my run"
+      - user: "sluggish"
+      - user: "600, 0, 1200"
+        assertions:
+          - bot_uttered:
+              text_matches: "can't be 0"
+
+  - test_case: wrong_direction_target_says_which_way_to_go
+    steps:
+      - user: "tune my run"
+      - user: "sluggish"
+      - user: "600, 800, 1200"
+      - user: "2"
+        assertions:
+          - bot_uttered:
+              text_matches: "shorter than the current 0\\.75s"
+      - user: "0.3"
+        assertions:
+          - slot_was_set:
+              - name: target_value
+                value: 0.3
+
+  - test_case: unclear_symptom_is_reasked_with_an_example
+    steps:
+      - user: "tune my run"
+      - user: "banana"
+        assertions:
+          - bot_uttered:
+              text_matches: "For example"
+      - user: "too snappy"
+        assertions:
+          - slot_was_set:
+              - name: symptom
+                value: too_snappy

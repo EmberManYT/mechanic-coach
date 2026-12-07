@@ -1,0 +1,5 @@
+# Dash distance
+
+Also called: dash length, dash range, dodge roll distance, blink distance
+
+Dash distance is how far a character travels during one dash. With a constant dash speed it equals dash speed times dash duration, in Unreal units. To lengthen a dash that feels too short, raise the speed or the duration; to shorten one that carries the player too far, lower either. Changing speed keeps the dash's timing and changes its snap, while changing duration keeps its speed and changes how long the player is committed. Distance should be checked against level geometry such as gap widths and corridor sizes.

@@ -1,0 +1,131 @@
+version: "3.1"
+nlu:
+  - intent: greet
+    examples: |
+      - hi
+      - hello
+      - hey
+      - good morning
+      - hello coach
+  - intent: start_test
+    examples: |
+      - help me tune my jump
+      - my jump feels floaty
+      - calculate my jump arc
+      - tune an Unreal jump
+      - my jump is too sharp
+      - help with CharacterMovement jump settings
+      - I want to improve my jump feel
+      - balance my boss fight
+      - my boss dies too fast
+      - the boss fight drags on
+      - tune boss time to kill
+      - help me balance boss health
+      - I want to tune a mechanic
+      - jump
+      - jump arc
+      - the jump
+      - my jump
+      - jumping
+      - boss
+      - boss fight
+      - the boss fight
+      - my boss fight
+      - boss time to kill
+      - time to kill
+      - boss health
+      - balance a boss
+      - tune a boss
+      - fix my boss fight
+      - tune my boss fight
+      - tune my dash
+      - my dash is too short
+      - the dash goes too far
+      - dash
+      - dash distance
+      - fix my dodge roll
+      - tune my run
+      - my run feels sluggish
+      - the character is slow to speed up
+      - tune my character's acceleration
+      - sprint feels abrupt
+      - run acceleration
+      - top speed
+      - tune my jump
+      - tune the jump arc
+      - the boss is too easy
+      - the boss is too tanky
+  - intent: new_test
+    examples: |
+      - new test
+      - start again
+      - tune another jump
+      - tune another mechanic
+      - balance another boss
+      - new session
+      - start over
+  - intent: explain
+    examples: |
+      - why change both values
+      - how does this preserve height
+      - what is time to apex
+      - explain horizontal reach
+      - why did reach change
+      - how do I measure the apex
+      - help
+      - what is coyote time
+      - what's jump buffering
+      - define variable jump height
+      - tell me about hitboxes
+      - what is time to kill
+      - what is dps
+      - define boss health scaling
+      - what are invincibility frames
+  - intent: show_history
+    examples: |
+      - what have I tuned?
+      - show my history
+      - show my saved sessions
+      - what did we tune before
+      - list my profiles
+      - my past tuning sessions
+  - intent: about_bot
+    examples: |
+      - who are you
+      - what is your name
+      - are you a bot
+      - are you human
+      - what can you do
+      - what do you do
+      - help
+  - intent: inform
+    examples: |
+      - it feels too floaty but the height is right
+      - the jump hangs too long
+      - it feels sluggish
+      - it is too sharp and fast
+      - it feels too heavy
+      - 420, 1, 600
+      - Jump Z is 420 gravity scale 1 speed 600
+      - 0.30
+      - .55 seconds
+      - yes
+      - applied
+      - ready
+      - no
+      - 0.31, 88
+      - 0.4 seconds and 92 units
+      - it feels snappier but my longest gap no longer works
+      - the arc feels right and the gaps still work
+      - skip
+      - the boss melts in seconds
+      - it is a bullet sponge
+      - the boss dies too fast
+      - the fight drags on
+      - 2000, 25, 4
+      - boss health 2000, damage 25, 4 hits per second
+      - 45
+      - 45 seconds
+      - 43
+      - it took 43 seconds
+      - banana

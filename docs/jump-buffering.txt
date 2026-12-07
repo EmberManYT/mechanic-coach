@@ -1,0 +1,7 @@
+# Jump buffering
+
+Also called: input buffering, buffered jump, early jump press
+
+Jump buffering remembers a jump press made slightly before the character lands and fires the jump on the first grounded frame, so an early press is not lost.
+
+It is the mirror of coyote time: coyote time forgives pressing late, buffering forgives pressing early. A typical buffer is about 0.1 to 0.15 seconds. It changes input handling, not the arc, so it does not affect apex height or airtime.

@@ -1,0 +1,7 @@
+# Delta time
+
+Also called: dt, frame time, frame rate independence, delta seconds
+
+Delta time is the time elapsed since the previous frame. Movement code multiplies by it so that results do not depend on the frame rate.
+
+Jump arcs that use delta time correctly are frame-rate independent, so measured apex time and height should match the formulas at any frame rate within small numerical error.

@@ -1,0 +1,5 @@
+# Top speed
+
+Also called: max speed, max walk speed, run speed, maximum speed
+
+Top speed is the fastest a character moves on the ground when the player holds a direction, in Unreal units per second (the Max Walk Speed setting in Unreal's Character Movement component). It sets how quickly the character covers distance, while acceleration decides how long it takes to get there. Raising top speed makes levels feel smaller and gaps easier to cross, so it also changes jump reach and dash feel.

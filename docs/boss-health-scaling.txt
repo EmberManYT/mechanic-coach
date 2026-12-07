@@ -1,0 +1,7 @@
+# Boss health scaling
+
+Also called: boss HP scaling, health scaling, boss health tuning
+
+Boss health scaling is choosing a boss's health so the fight lasts the intended time against players of a given damage output. The usual method is to fix a target time to kill, estimate the player's damage per second, and set health to target time multiplied by DPS.
+
+Games often scale health with player count, difficulty or progression level so the fight length stays similar. Because player power varies, designers pick a target for a typical build and check a weak and a strong one.

@@ -1,0 +1,7 @@
+# Root motion
+
+Also called: root motion animation
+
+Root motion means the animation, not the movement component, drives the character's movement: the motion baked into the root bone of the animation moves the actor.
+
+A jump driven by root motion ignores Jump Z Velocity and Gravity Scale, so this bot's calculations do not apply to it.

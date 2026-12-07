@@ -1,0 +1,7 @@
+# Coyote time
+
+Also called: ledge grace, late jump window, jump grace period
+
+Coyote time is a short grace window after the character walks off a ledge during which a jump is still accepted, as if they were still standing on it. It is named after the cartoon coyote who hangs in the air briefly after running off a cliff.
+
+It makes edge jumps feel fair without changing the jump arc. It usually lasts about 0.05 to 0.15 seconds, a few frames. In Unreal you implement it by timing how long the character has been falling (the CharacterMovement Falling mode) and still calling Jump inside that window.

@@ -1,0 +1,7 @@
+# Unreal units
+
+Also called: uu, unreal unit, uu per second
+
+An Unreal unit (uu) is the engine's base length unit. By convention 1 uu is 1 centimetre, so 100 uu is 1 metre.
+
+This bot reports heights, distances and speeds in uu and uu per second to match what you read in the editor.

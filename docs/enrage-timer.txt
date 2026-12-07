@@ -1,0 +1,7 @@
+# Enrage timer
+
+Also called: soft enrage, berserk timer, hard enrage
+
+An enrage timer is a limit on how long a boss fight can run. When it expires the boss becomes much stronger or deals lethal damage, which stops players from winning by stalling.
+
+The timer is set from the intended time to kill with a safety margin, so a typical team finishes well before it. If the real kill time drifts above the plan, the enrage timer is the first thing that makes a fight feel unfair.

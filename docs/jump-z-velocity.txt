@@ -1,0 +1,7 @@
+# Jump Z Velocity
+
+Also called: jump velocity, launch speed, initial jump speed
+
+Jump Z Velocity is the CharacterMovement setting for the upward speed given to the character at takeoff, in uu per second.
+
+Together with gravity it sets the apex height and the time to apex. A higher value gives a higher and longer jump at the same gravity.

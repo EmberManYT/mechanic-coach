@@ -1,0 +1,17 @@
+scenario:
+  name: switch_boss_to_jump
+  simulation_context: >-
+    You are a gameplay programmer who starts balancing a boss fight, then realises the jump in the same level
+    is the bigger problem and changes their mind partway through. Your goal: start with the boss fight, then
+    say they would rather tune their jump instead, and get to the point where the bot asks what feels wrong
+    with the jump (it feels floaty).
+  goals:
+    criteria:
+      - the bot switches to the jump without making the user start over or repeat themselves
+      - the bot's reply after the switch is about the jump, not the boss fight
+    assertions:
+      - flow_started: tune_mechanic
+      - action_executed: action_navigate
+      - slot_was_set:
+          - name: mechanic
+            value: jump

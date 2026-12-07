@@ -1,0 +1,12 @@
+# Models for Simulation & Evaluation (Session 9). Uses the same OPENAI_API_KEY as the bot.
+simulation:
+  llm:
+    provider: openai
+    model: gpt-4.1-mini
+  max_concurrent_llm_calls: 3
+
+evaluation:
+  llm:
+    provider: openai
+    model: gpt-4.1-mini
+  max_concurrent_llm_calls: 3

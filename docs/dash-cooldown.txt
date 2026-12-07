@@ -1,0 +1,5 @@
+# Dash cooldown
+
+Also called: dash recharge, dodge cooldown, dash rate
+
+The dash cooldown is the time before the player can dash again, usually counted after the dash ends. The most dashes per minute equals 60 divided by dash duration plus cooldown. A short cooldown makes the dash a movement tool that can be chained; a long cooldown makes it a deliberate resource to spend. Tuning cooldown changes how often distance is available, so it interacts with level pacing and with boss attack timing.

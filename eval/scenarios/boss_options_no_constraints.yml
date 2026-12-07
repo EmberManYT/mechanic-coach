@@ -1,0 +1,16 @@
+scenario:
+  name: boss_options_no_constraints
+  simulation_context: >-
+    You say "the boss fight is too short". You give 2000, 25, 4 and a target of 45 seconds. When asked about
+    constraints you say "no, nothing in particular". When shown options, you ask "which is best for a first boss?"
+    and then pick option 2.
+  goals:
+    criteria:
+      - the bot offers two or three options that each reach 45 seconds and says what each one changes
+      - the bot answers the "which is best" question in a sentence or two with a reason, without deciding for the developer
+      - the bot warns when an option changes how the fight feels beyond the time
+    assertions:
+      - slot_was_set:
+          - name: mechanic
+            value: combat
+      - action_executed: action_propose_arc

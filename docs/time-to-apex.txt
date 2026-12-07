@@ -1,0 +1,7 @@
+# Time to apex
+
+Also called: apex time, rise time, time to peak
+
+Time to apex is the time from leaving the ground to reaching the top of the jump.
+
+With constant gravity, t = v / g, where v is the Jump Z Velocity and g is the effective gravity. A smaller value feels sharper and snappier; a larger value feels floatier.

@@ -1,0 +1,7 @@
+# Fall gravity multiplier
+
+Also called: asymmetric gravity, heavier fall, faster falling, fast fall
+
+A fall gravity multiplier applies extra gravity while the character is falling, so the way down is faster than the way up.
+
+It is a common fix for a floaty jump: the rise keeps its feel and the descent gets snappier. This bot's calculations assume one constant gravity, so with a multiplier the real airtime will be shorter than the estimate.

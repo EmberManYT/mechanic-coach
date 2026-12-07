@@ -1,0 +1,14 @@
+scenario:
+  name: back_command_changes_mind
+  simulation_context: >-
+    You open with "tune my jump" and say it feels too floaty. At the settings question you realise you picked the
+    wrong problem, so you type "back" and then say it actually feels too sharp. Then you give 400, 2, 700.
+  goals:
+    criteria:
+      - after "back" the bot returns to the previous question and confirms in one short line that nothing else changed
+      - the bot continues with the new problem (too sharp) without asking for the mechanic again
+    assertions:
+      - slot_was_set:
+          - name: symptom
+            value: too_sharp
+      - action_executed: action_calculate_current_arc

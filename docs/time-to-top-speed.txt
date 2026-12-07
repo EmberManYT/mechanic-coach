@@ -1,0 +1,5 @@
+# Time to top speed
+
+Also called: ramp-up time, acceleration time, spin-up
+
+Time to top speed is how many seconds a character takes to go from standing still to full run speed. With steady acceleration it equals top speed divided by acceleration. A short time (a tenth of a second or two) feels snappy and responsive; half a second or more feels heavy and deliberate. It is the number to tune when a run feels sluggish or too abrupt.

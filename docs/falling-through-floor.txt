@@ -1,0 +1,5 @@
+# Falling through the floor
+
+Also called: tunneling, clipping through ground, character falls through the map, fall through collision
+
+A character that keeps falling through the floor is usually a collision problem, not a tuning problem. Common causes in Unreal: the floor mesh has no collision (check the static mesh's collision complexity and that it blocks the Pawn channel), the character or floor collision preset is set to ignore or overlap instead of block, the character spawned inside or below the floor geometry, or a very high fall speed or low frame rate lets the capsule move farther than the floor's thickness in one frame (tunneling). Check collision first with the Show Collision view, then thicken the floor, enable continuous collision detection, or cap the terminal velocity.

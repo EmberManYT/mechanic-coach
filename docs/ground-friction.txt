@@ -1,0 +1,5 @@
+# Ground friction
+
+Also called: friction, braking friction, slipperiness, traction
+
+Ground friction is how much the floor resists a character's sliding. In Unreal's Character Movement component it affects how fast the character turns and slows on the ground. Low friction feels slippery, like ice; high friction feels grippy and stops quickly. If a run does not reach top speed as quickly as the maths predicts, friction and braking settings are the first things to check.

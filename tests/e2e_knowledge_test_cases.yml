@@ -1,0 +1,78 @@
+# Knowledge questions answered by the EnterpriseSearchPolicy from the glossary in docs/, judged by an LLM.
+# Run:  rasa test e2e tests/e2e_knowledge_test_cases.yml
+# The relevance judge scores how close questions regenerated from the answer are to the user's question, so a
+# correct answer that adds extra detail scores about 0.5-0.7; the threshold is set for that.
+# Needs OPENAI_API_KEY (the answers and the judge both use OpenAI).
+test_cases:
+  - test_case: vague_glossary_question_is_relevant_and_grounded_time_to_kill
+    steps:
+      - user: "what is time to kill?"
+        assertions:
+          - generative_response_is_relevant:
+              threshold: 0.40
+              utter_source: EnterpriseSearchPolicy
+          - generative_response_is_grounded:
+              threshold: 0.80
+              utter_source: EnterpriseSearchPolicy
+              ground_truth: >-
+                Time to kill (TTK) is how long it takes to defeat a target once damage starts: for one player against one enemy it is the target's health divided by the damage per second the player deals. It is the main lever for pacing. A boss with a very short TTK feels trivial and ends before its phases matter; a very long one feels like a bullet sponge. To change it, scale the boss's health, or the player's damage output. Real fights run longer than the formula because of misses, dodging, and invulnerability windows.
+
+  - test_case: glossary_question_about_jump_terms_is_relevant_and_grounded
+    steps:
+      - user: "what is coyote time?"
+        assertions:
+          - generative_response_is_relevant:
+              threshold: 0.40
+              utter_source: EnterpriseSearchPolicy
+          - generative_response_is_grounded:
+              threshold: 0.80
+              utter_source: EnterpriseSearchPolicy
+              ground_truth: >-
+                Coyote time is a short grace window after the character walks off a ledge during which a jump is still accepted, as if they were still standing on it. It is named after the cartoon coyote who hangs in the air briefly after running off a cliff. It makes edge jumps feel fair without changing the jump arc. It usually lasts about 0.05 to 0.15 seconds, a few frames. In Unreal you implement it by timing how long the character has been falling (the CharacterMovement Falling mode) and still calling Jump inside that window.
+
+  - test_case: vague_real_world_description_falling_through_floor_is_on_topic_and_grounded
+    steps:
+      - user: "my character keeps falling through the floor, what is going on?"
+        assertions:
+          - generative_response_is_relevant:
+              threshold: 0.40
+              utter_source: EnterpriseSearchPolicy
+          - generative_response_is_grounded:
+              threshold: 0.60
+              utter_source: EnterpriseSearchPolicy
+              ground_truth: >-
+                A character that keeps falling through the floor is usually a collision problem, not a tuning problem. Common causes in Unreal: the floor mesh has no collision, the character or floor collision preset is set to ignore or overlap instead of block, the character spawned inside or below the floor geometry, or a very high fall speed or low frame rate lets the capsule move farther than the floor's thickness in one frame (tunneling). Check collision first with the Show Collision view, then thicken the floor, enable continuous collision detection, or cap the terminal velocity.
+
+  - test_case: dash_term_question_is_relevant_and_grounded
+    steps:
+      - user: "how do I make my dash go further?"
+        assertions:
+          - generative_response_is_relevant:
+              threshold: 0.40
+              utter_source: EnterpriseSearchPolicy
+
+  - test_case: run_term_question_acceleration_is_relevant_and_grounded
+    steps:
+      - user: "what does acceleration mean?"
+        assertions:
+          - generative_response_is_relevant:
+              threshold: 0.40
+              utter_source: EnterpriseSearchPolicy
+          - generative_response_is_grounded:
+              threshold: 0.80
+              utter_source: EnterpriseSearchPolicy
+              ground_truth: >-
+                Acceleration is how quickly a character gains speed, in Unreal units per second per second. With steady acceleration the time to reach top speed is top speed divided by acceleration, so doubling the acceleration halves the time. High acceleration feels snappy and responsive but can feel twitchy; low acceleration feels heavy and sluggish but smooth.
+
+  - test_case: beginner_phrasing_my_character_feels_heavy_is_relevant_and_grounded
+    steps:
+      - user: "my character feels heavy when I start moving, why?"
+        assertions:
+          - generative_response_is_relevant:
+              threshold: 0.40
+              utter_source: EnterpriseSearchPolicy
+          - generative_response_is_grounded:
+              threshold: 0.80
+              utter_source: EnterpriseSearchPolicy
+              ground_truth: >-
+                A character that feels heavy when it starts moving usually has low acceleration, so it takes a long time to reach top speed. Higher acceleration makes movement snappy and responsive; ground friction and braking also change how the start and stop feel.

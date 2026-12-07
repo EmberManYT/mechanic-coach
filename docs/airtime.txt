@@ -1,0 +1,7 @@
+# Airtime
+
+Also called: air time, flight time, total jump time
+
+Airtime is the total time the character spends in the air for a jump that lands at the same height it started from.
+
+With constant gravity it is twice the time to apex. Changing the timing changes airtime, and airtime multiplied by horizontal speed gives the horizontal reach.

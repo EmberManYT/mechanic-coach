@@ -1,0 +1,7 @@
+# Variable jump height
+
+Also called: short hop, jump cut, hold to jump higher, jump hold time
+
+Variable jump height lets the player control how high the jump goes by how long they hold the button: a tap gives a short hop and a hold gives the full jump.
+
+In Unreal this is built with Jump and StopJumping together with the character's Jump Max Hold Time. This bot's arc maths assumes a full, uninterrupted jump, so measure a full-height jump when you verify.

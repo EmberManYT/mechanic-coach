@@ -1,0 +1,5 @@
+# Collision tunneling
+
+Also called: tunneling, passing through walls, fast object misses collision
+
+Tunneling happens when a fast object moves farther in a single frame than the thickness of what it should hit, so the collision check never sees an overlap. Fast dashes, high fall speeds and projectiles are the usual cases. Fixes: sweep the movement instead of teleporting it, enable continuous collision detection on fast bodies, make colliders thicker, cap maximum speed, or split the movement into smaller sub-steps. A dash that sometimes ends inside a wall is the same problem.

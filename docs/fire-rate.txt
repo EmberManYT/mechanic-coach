@@ -1,0 +1,7 @@
+# Fire rate
+
+Also called: rate of fire, attack speed, hits per second, attacks per second
+
+Fire rate is how many attacks a weapon or character performs each second. Multiplied by the damage of each hit it gives damage per second.
+
+Raising fire rate and raising damage per hit can give the same DPS but feel different: fast weak hits feel smooth and steady, slow heavy hits feel punchy and make each miss more costly.

@@ -1,0 +1,16 @@
+scenario:
+  name: dash_failure_path_decline_then_recover
+  simulation_context: >-
+    You are a hurried solo developer whose dash feels too short. You open with "tune my dash". When asked for
+    values give dash speed 1200, duration 0.25, cooldown 1.5. Ask for 450 units of distance. When the bot
+    proposes the new values, first say "no, that is too much". Then, when asked, give a smaller target of 380
+    and accept it. You are slightly impatient and write in short, messy sentences.
+  goals:
+    criteria:
+      - after the developer declines, the bot does not end the session; it offers a way forward (a different target) and keeps the conversation useful
+      - the bot stays friendly and encouraging even though the developer is terse
+    assertions:
+      - slot_was_set:
+          - name: mechanic
+            value: dash
+      - action_executed: action_propose_arc

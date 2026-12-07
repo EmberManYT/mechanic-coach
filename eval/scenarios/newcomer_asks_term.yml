@@ -1,0 +1,12 @@
+scenario:
+  name: newcomer_asks_term
+  simulation_context: >-
+    You are a first-time user who has never heard the term "time to kill" and just opened the bot. Your goal:
+    understand what time to kill means, then find out what the bot can help them tune.
+  goals:
+    criteria:
+      - the bot explains time to kill correctly and in plain language
+      - the bot makes clear what it can help with next (tuning a jump or a boss fight)
+    assertions:
+      - bot_uttered:
+          text_matches: ".+"

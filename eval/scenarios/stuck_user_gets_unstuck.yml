@@ -1,0 +1,16 @@
+scenario:
+  name: stuck_user_gets_unstuck
+  simulation_context: >-
+    You are confused and keep answering the bot's settings question with things like "I don't know", "fast" and
+    "whatever is normal". You never give three numbers until the bot hands you an exact example you can copy;
+    then you paste it. You open with "tune my boss fight" and then say the boss dies too fast.
+  goals:
+    criteria:
+      - by the third failed answer the bot shows an exact reply the tester can copy
+      - the bot also mentions a way out ('back' or 'menu') when it shows the example
+      - the bot does not blame the tester
+    assertions:
+      - slot_was_set:
+          - name: mechanic
+            value: combat
+      - action_executed: action_calculate_current_arc

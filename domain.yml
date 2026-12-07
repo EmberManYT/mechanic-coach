@@ -1,0 +1,189 @@
+version: "3.1"
+
+intents: [greet, start_test, new_test, inform, explain, show_history, about_bot]
+
+slots:
+  workflow_active:
+    type: bool
+    initial_value: false
+    mappings: [{type: custom}]
+  user_input:
+    type: text
+    mappings: [{type: from_text}]
+  input_valid:
+    type: bool
+    mappings: [{type: custom}]
+  mechanic:
+    type: text
+    mappings: [{type: custom}]
+  nav:
+    type: text
+    mappings: [{type: custom}]
+  mechanic_known:
+    type: bool
+    initial_value: false
+    mappings: [{type: custom}]
+  symptom:
+    type: text
+    mappings: [{type: custom}]
+  settings:
+    type: any
+    mappings: [{type: custom}]
+  current_metrics:
+    type: any
+    mappings: [{type: custom}]
+  target_value:
+    type: float
+    mappings: [{type: custom}]
+  proposed_metrics:
+    type: any
+    mappings: [{type: custom}]
+  decision:
+    type: text
+    mappings: [{type: custom}]
+  observed:
+    type: any
+    mappings: [{type: custom}]
+  verification:
+    type: any
+    mappings: [{type: custom}]
+  feedback:
+    type: text
+    mappings: [{type: custom}]
+  constraints:
+    type: any
+    mappings: [{type: custom}]
+  constraints_known:
+    type: bool
+    initial_value: false
+    mappings: [{type: custom}]
+  needs_choice:
+    type: bool
+    initial_value: false
+    mappings: [{type: custom}]
+  options:
+    type: any
+    mappings: [{type: custom}]
+  resume_at:
+    type: text
+    mappings: [{type: custom}]
+  full_menu:
+    type: bool
+    initial_value: false
+    mappings: [{type: custom}]
+  fix:
+    type: text
+    mappings: [{type: custom}]
+  profile_id:
+    type: float
+    mappings: [{type: custom}]
+
+responses:
+  utter_ask_mechanic:
+    - text: "Pick a quest! I can tune a jump (floaty or sharp), a boss fight (ends too fast or drags on), a dash (too short or too far), or a run (sluggish or abrupt). Say which, like 'tune my jump'. Not sure what a word means? Ask me anytime. Say 'menu' to come back here."
+      condition: [{type: slot, name: full_menu, value: true}]
+    - text: "What should we tune next?"
+    - text: "Anything else I can help with?"
+    - text: "Where to next: jump, boss fight, dash or run?"
+  utter_ask_symptom:
+    - text: "What feels off about the jump? Does it feel floaty (hangs in the air, slow) or sharp (snappy, drops fast)? Plain words are fine."
+      condition: [{type: slot, name: mechanic, value: jump}]
+    - text: "What feels off about the fight? Does the boss die too fast, or does the fight drag on?"
+      condition: [{type: slot, name: mechanic, value: combat}]
+    - text: "What feels off about the dash? Does it cover too little ground, or carry you too far?"
+      condition: [{type: slot, name: mechanic, value: dash}]
+    - text: "What feels off about the run? Is it sluggish to get going, or too abrupt (full speed instantly)?"
+      condition: [{type: slot, name: mechanic, value: run}]
+    - text: "What feels off about it?"
+  utter_ask_settings:
+    - text: "Now the numbers. Send three values in this order: Jump Z Velocity (how hard the jump launches you), Gravity Scale (how hard the world pulls you down) and horizontal speed (how fast you move sideways). Example: 420, 1, 600. No game open? Just use the example."
+      condition: [{type: slot, name: mechanic, value: jump}]
+    - text: "Now the numbers. Send three values: boss health, damage per hit, and hits per second. Example: 2000, 25, 4. No game open? Use the example or make some up."
+      condition: [{type: slot, name: mechanic, value: combat}]
+    - text: "Now the numbers. Send three values: dash speed, how long the dash lasts (seconds), and the cooldown (seconds before you can dash again). Example: 1200, 0.25, 1.5. No game open? Use the example."
+      condition: [{type: slot, name: mechanic, value: dash}]
+    - text: "Now the numbers. Send three values: top speed, max acceleration (how quickly you speed up) and braking deceleration (how quickly you stop). Example: 600, 2048, 2048. No game open? Use the example."
+      condition: [{type: slot, name: mechanic, value: run}]
+    - text: "Send me your current values."
+  utter_ask_target_time:
+    - text: "How long should the jump take to reach its peak, in seconds? Example: 0.3."
+      condition: [{type: slot, name: mechanic, value: jump}]
+    - text: "How long should the fight last, in seconds? Example: 45."
+      condition: [{type: slot, name: mechanic, value: combat}]
+    - text: "How far should the dash go, in Unreal units? Example: 450."
+      condition: [{type: slot, name: mechanic, value: dash}]
+    - text: "How long should it take to reach top speed, in seconds? Example: 0.3."
+      condition: [{type: slot, name: mechanic, value: run}]
+    - text: "What target do you want?"
+  utter_ask_constraints:
+    - text: "Before I calculate: does anything about the jump have to keep working? For example a gap it must still clear, a ceiling it must stay under, or a value you don't want to touch (Jump Z, gravity or speed). Say 'no' if there's nothing."
+      condition: [{type: slot, name: mechanic, value: jump}]
+    - text: "Before I calculate: is anything about the fight off limits? For example boss health you can't change, damage or attack speed you want to keep, or how often players really land hits (say 'they land about 70% of hits'). Say 'no' if there's nothing."
+      condition: [{type: slot, name: mechanic, value: combat}]
+    - text: "Before I calculate: is anything about the dash off limits? For example speed, duration or cooldown you don't want to touch, or a maximum duration because of the animation. Say 'no' if there's nothing."
+      condition: [{type: slot, name: mechanic, value: dash}]
+    - text: "Before I calculate: is anything about the run off limits? For example a top speed or braking you don't want to touch. Say 'no' if there's nothing."
+      condition: [{type: slot, name: mechanic, value: run}]
+    - text: "Before I calculate: is there anything that has to stay as it is? Say 'no' if there's nothing."
+  utter_ask_option:
+    - text: "Which one should we go with? Say its number, tell me what to keep, say 'you pick', or give me a different target."
+    - text: "Your call! Pick one by number, tell me what to keep, or let me choose. A different target works too."
+  utter_ask_confirmation:
+    - text: "Time to try it! Put the new values on your character and compile. Say 'yes' when it's in, 'no' to keep your old values, or give me a different target."
+      condition: [{type: slot, name: mechanic, value: jump}]
+    - text: "Time to try it! Put the new values in your game and play the fight. Say 'yes' when it's in, 'no' to keep your old values, or give me a different target."
+      condition: [{type: slot, name: mechanic, value: combat}]
+    - text: "Time to try it! Put the new values in your game and test a dash. Say 'yes' when it's in, 'no' to keep your old values, or give me a different target."
+      condition: [{type: slot, name: mechanic, value: dash}]
+    - text: "Time to try it! Put the new values on your character and run around. Say 'yes' when it's in, 'no' to keep your old values, or give me a different target."
+      condition: [{type: slot, name: mechanic, value: run}]
+    - text: "Put the new values in your game. Say 'yes' when it's in, or 'no' to pick again."
+  utter_ask_observation:
+    - text: "Test time! Measure how long the jump takes to reach its peak (seconds) and how high it goes (units). Example: 0.31, 88. No game open? Make up a close pair and I'll check it against my prediction."
+      condition: [{type: slot, name: mechanic, value: jump}]
+    - text: "Test time! Time a real run from the first hit to the kill, in seconds. Example: 43. No game open? Make up a number near my prediction."
+      condition: [{type: slot, name: mechanic, value: combat}]
+    - text: "Test time! Dash once on flat ground and measure how far you went, in Unreal units. Example: 445. No game open? Make up a number near my prediction."
+      condition: [{type: slot, name: mechanic, value: dash}]
+    - text: "Test time! Hold the move key from standing still and time how long it takes to reach top speed, in seconds. Example: 0.32. No game open? Make up a number near my prediction."
+      condition: [{type: slot, name: mechanic, value: run}]
+    - text: "Enter what you measured."
+  utter_ask_feedback:
+    - text: "Last step: how does it feel now? A short note is plenty, or say 'skip'."
+    - text: "One more thing: how does it play now? Tell me in a sentence, or say 'skip'."
+  utter_complete:
+    - text: "Quest complete! Want another? Say 'menu', or name one: jump, boss fight, dash or run."
+    - text: "That's a wrap. Ready for the next quest? Say 'menu', or name a mechanic."
+  utter_cannot_handle:
+    - text: "Hm, that one's off my map. I fix game mechanics that feel off (jump, boss fight, dash, run) and explain game terms. Try 'tune my jump', or ask 'what is coyote time?'"
+    - text: "I can't help with that one, but I can tune a jump, boss fight, dash or run, and explain game terms. Say which one to start."
+  utter_ask_rephrase:
+    - text: "I didn't catch that one. Could you say it another way? Something like 'my jump feels floaty' works great."
+    - text: "Sorry, I lost you there. Try rephrasing, or say 'menu' to start fresh."
+  utter_internal_error_rasa:
+    - text: "Oops, a glitch on my side, not yours. Nothing was changed. Say 'menu' to start fresh."
+    - text: "I hit a snag on my end. Your values are safe. Try again, or say 'menu' to restart."
+
+actions:
+  - action_session_start
+  - action_pick_mechanic
+  - action_navigate
+  - action_start_test
+  - action_record_symptom
+  - action_record_settings
+  - action_calculate_current_arc
+  - action_record_target_time
+  - action_propose_arc
+  - action_confirm_applied
+  - action_record_observation
+  - action_verify_arc
+  - action_record_feedback
+  - action_report
+  - action_finish
+  - action_answer_question
+  - action_read_constraints
+  - action_record_constraints
+  - action_choose_option
+  - action_save_profile
+  - action_show_profiles
+  - action_next_steps

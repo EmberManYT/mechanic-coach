@@ -1,0 +1,7 @@
+# Hang time
+
+Also called: apex hang, apex modifier, floatiness at the peak, float time
+
+Hang time is how long the character appears to linger near the top of the jump, where vertical speed is close to zero.
+
+A longer time to apex at the same height, which means lower gravity and a lower launch speed, makes the whole arc floatier. Many games add extra hang time on purpose by reducing gravity near the apex, which constant-gravity maths does not model.

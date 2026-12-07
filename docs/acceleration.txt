@@ -1,0 +1,5 @@
+# Acceleration
+
+Also called: max acceleration, speed-up, ramp-up, build-up
+
+Acceleration is how quickly a character gains speed, in Unreal units per second per second. With steady acceleration the time to reach top speed is top speed divided by acceleration, so doubling the acceleration halves the time. High acceleration feels snappy and responsive but can feel twitchy or hard to control precisely; low acceleration feels heavy and sluggish but gives smooth, readable movement. Platformers usually favor high acceleration, while games about weight and momentum favor low.

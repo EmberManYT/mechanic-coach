@@ -1,0 +1,31 @@
+recipe: default.v1
+language: en
+assistant_id: mechanic-coach
+
+pipeline:
+- name: WhitespaceTokenizer
+- name: RegexFeaturizer
+- name: LexicalSyntacticFeaturizer
+- name: CountVectorsFeaturizer
+- name: CountVectorsFeaturizer
+  analyzer: char_wb
+  min_ngram: 1
+  max_ngram: 4
+- name: DIETClassifier
+  epochs: 100
+  constrain_similarities: true
+- name: EntitySynonymMapper
+- name: NLUCommandAdapter
+
+policies:
+- name: FlowPolicy
+- name: EnterpriseSearchPolicy
+  vector_store:
+    type: faiss
+    source: ./docs
+  llm:
+    model_group: openai-chat
+  embeddings:
+    model_group: openai-embeddings
+  check_relevancy: true
+  citation_enabled: true

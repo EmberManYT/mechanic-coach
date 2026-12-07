@@ -1,0 +1,7 @@
+# Hitbox
+
+Also called: hitboxes, hurtbox, collision box, collision capsule
+
+A hitbox is an invisible shape used to detect collisions or hits, for example a damage zone on an attack or the volume of a character. A hurtbox is the shape that can receive damage.
+
+In Unreal the character's collision capsule works like a hitbox for movement. Its size changes when the character lands, clips a ceiling, or catches an edge during the jump arc.

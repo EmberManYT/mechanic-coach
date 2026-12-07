@@ -1,0 +1,7 @@
+# Horizontal reach
+
+Also called: jump distance, gap distance, airtime reach
+
+Horizontal reach is how far the character travels sideways during a jump, roughly horizontal speed times airtime.
+
+Retuning an arc changes reach even when the height stays the same: a floatier arc travels farther, so gaps that were hard become easy. To keep the original reach you can scale horizontal speed to match the new airtime.

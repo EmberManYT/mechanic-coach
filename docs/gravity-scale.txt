@@ -1,0 +1,7 @@
+# Gravity scale
+
+Also called: gravity multiplier, character gravity scale
+
+Gravity Scale is a CharacterMovement setting that multiplies the world's gravity for that character. The default is 1.0, and the world's default gravity is about -980 uu/s^2.
+
+Raising it makes the jump faster and sharper; lowering it makes the jump floatier. Because height depends on both gravity and launch speed, you must change Jump Z Velocity along with it to keep the height.

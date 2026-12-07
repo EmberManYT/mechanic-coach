@@ -1,0 +1,5 @@
+# Braking deceleration
+
+Also called: braking, stopping power, deceleration, slide
+
+Braking deceleration is how quickly a character loses speed when the player lets go of the move key, in Unreal units per second per second. The stopping distance from top speed is top speed squared divided by twice the braking value. Low braking makes a character slide past where the player meant to stop, which feels slippery; high braking stops the character almost instantly, which feels precise but can feel abrupt.

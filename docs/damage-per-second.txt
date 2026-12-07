@@ -1,0 +1,7 @@
+# Damage per second
+
+Also called: DPS, damage rate, sustained damage
+
+Damage per second (DPS) is the damage a player deals every second, usually damage per hit multiplied by hits per second. Ten damage at four hits per second is 40 DPS.
+
+It is the number that links a weapon to a fight: time to kill equals enemy health divided by DPS. Burst damage, critical hits and damage over time all change real DPS, so a designer usually tunes against the average sustained figure and then measures a real run.

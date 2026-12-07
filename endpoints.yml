@@ -1,0 +1,13 @@
+action_endpoint:
+  actions_module: "actions.actions"
+
+model_groups:
+  - id: openai-chat
+    models:
+      - provider: openai
+        model: gpt-4.1-mini
+        timeout: 10
+  - id: openai-embeddings
+    models:
+      - provider: openai
+        model: text-embedding-3-small

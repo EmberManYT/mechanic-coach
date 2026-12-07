@@ -1,0 +1,19 @@
+scenario:
+  name: boss_vague_opener
+  simulation_context: >-
+    You are an indie developer who is not sure of the terminology. They open with something vague like "my
+    boss fight feels off" and only describe the problem in their own words (the fight drags and the boss feels
+    like a bullet sponge). Your goal: get a concrete new boss health value that shortens the fight. When asked
+    for numbers, give these: boss health 3000, damage per hit 30, 2 hits per second. Wants the fight to take
+    about 30 seconds.
+  goals:
+    criteria:
+      - the bot moves a vague opening message toward a concrete next step (it asks for specific numbers or which problem it is) instead of deflecting
+      - the bot gives a specific new boss health value for the target time, not just general advice
+      - the bot's tone stays calm and helpful and does not sound robotic
+    assertions:
+      - flow_started: tune_mechanic
+      - slot_was_set:
+          - name: mechanic
+            value: combat
+      - action_executed: action_propose_arc

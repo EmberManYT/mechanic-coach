@@ -1,0 +1,18 @@
+scenario:
+  name: run_sluggish_newcomer
+  simulation_context: >-
+    You are a complete beginner with no game-dev knowledge. A classmate told you to try this bot. You open with
+    "my character is slow when it starts running". When asked for values you do not know what they mean, so you
+    say you have no game open. Only after the bot gives an example do you copy it exactly. Your target time is 0.3.
+    When offered numbered options, pick the first. Write casually, in short sentences.
+  goals:
+    criteria:
+      - the bot explains in plain words what it needs and gives a copyable example when the tester says they have no game open
+      - the bot never uses a term (acceleration, top speed, uu) without explaining it the first time
+      - the bot does not just repeat the same question; the second reply to a misunderstanding is different and more concrete
+      - the bot keeps one playful, friendly voice and never mocks the tester
+    assertions:
+      - slot_was_set:
+          - name: mechanic
+            value: run
+      - action_executed: action_calculate_current_arc

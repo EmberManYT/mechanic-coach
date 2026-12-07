@@ -1,0 +1,5 @@
+# Floaty or sluggish movement
+
+Also called: floaty character, character feels heavy, movement feels slippery, laggy controls
+
+When a character feels floaty, the cause is usually a slow fall: low gravity scale, or the same gravity applied to rising and falling. Raising gravity scale or adding a fall gravity multiplier makes the arc snappier. When movement feels sluggish rather than floaty, check acceleration and braking deceleration, not just top speed. When it feels slippery, check ground friction and braking friction. Tune one value at a time and measure time to apex and apex height before and after.

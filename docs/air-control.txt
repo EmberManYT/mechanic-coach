@@ -1,0 +1,7 @@
+# Air control
+
+Also called: mid-air steering, aerial control
+
+Air control is how much the player can steer horizontally while airborne. In Unreal's CharacterMovement it is the Air Control setting, which scales how strongly input affects falling movement.
+
+More air control makes jumps feel forgiving and lets players correct their landing, but it also makes reach less predictable, so measured distances can differ from the simple airtime-times-speed estimate.

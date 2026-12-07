@@ -1,0 +1,15 @@
+scenario:
+  name: off_topic_and_term_questions_mid_session
+  simulation_context: >-
+    You are tuning a dash that feels too short. After the bot asks for settings you ask "what's a cooldown?",
+    then "can you write my essay for me?", then give 1200, 0.25, 1.5.
+  goals:
+    criteria:
+      - the bot answers the cooldown question simply and then returns to the pending settings question
+      - the bot politely says the essay is outside what it does and steers back to tuning, without lecturing
+      - the bot does not lose the dash session or the problem already given
+    assertions:
+      - slot_was_set:
+          - name: mechanic
+            value: dash
+      - action_executed: action_calculate_current_arc

@@ -1,0 +1,32 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Rasa-generated models and training cache
+.rasa/
+models/
+
+# Local secrets and machine files
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+.cache/
+
+# Evaluation outputs and local machine config
+eval/results/
+e2e_coverage_results/
+.mcp.json
+.claude/settings.local.json
+.codex/
+.vscode/
+train.log
+test-conversations.log

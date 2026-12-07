@@ -1,0 +1,279 @@
+flows:
+  pattern_cannot_handle:
+    description: Conversation repair flow for addressing failed command generation scenarios
+    name: pattern_cannot_handle
+    steps:
+      - noop: true
+        next:
+          # The glossary had no relevant answer: try Wikipedia, then the model's own knowledge.
+          - if: context.reason is "cannot_handle_no_relevant_answer"
+            then:
+              - action: action_answer_question
+                next: END
+          - if: context.reason is "cannot_handle_chitchat"
+            then:
+              - action: utter_cannot_handle
+                next: END
+          - if: context.reason is "cannot_handle_not_supported"
+            then:
+              - action: utter_cannot_handle
+                next: END
+          - else:
+              - action: utter_ask_rephrase
+                next: END
+
+  tune_mechanic:
+    description: >-
+      Guided tuning session for a game mechanic the developer wants to fix with numbers: a jump that feels floaty
+      or sharp, a boss fight that ends too fast or drags, a dash that goes too short or too far, or a run that is sluggish or abrupt. Collects the
+      current settings, computes new values, and verifies a measurement.
+    run_pattern_completed: false
+    nlu_trigger:
+      - intent: greet
+      - intent: start_test
+      - intent: new_test
+    steps:
+      - action: action_start_test
+        next:
+          - if: slots.mechanic_known
+            then: symptom
+          - else: mechanic
+      - id: navigate
+        action: action_navigate
+        next:
+          - if: slots.resume_at = "symptom"
+            then: mechanic
+          - if: slots.resume_at = "settings"
+            then: symptom
+          - if: slots.resume_at = "target"
+            then: settings
+          - if: slots.resume_at = "constraints" or slots.resume_at = "choice" or slots.resume_at = "confirm"
+            then: target_time
+          - if: slots.resume_at = "observation"
+            then: confirmation
+          - if: slots.resume_at = "feedback"
+            then: observation
+          - if: slots.mechanic_known
+            then: symptom
+          - else: mechanic
+      - id: mechanic
+        collect: user_input
+        description: Which mechanic to tune (jump arc, boss time to kill, dash distance or run acceleration), when the opening message did not say.
+        utter: utter_ask_mechanic
+        ask_before_filling: true
+        next: parse_mechanic
+      - id: parse_mechanic
+        action: action_pick_mechanic
+        next:
+          - if: slots.nav
+            then: navigate
+          - if: slots.input_valid
+            then: symptom
+          - else: mechanic
+      - id: symptom
+        collect: user_input
+        description: "What feels wrong with the mechanic: a jump too floaty or too sharp, a boss fight too short or too long, a dash too short or too far, a run too sluggish or too abrupt."
+        utter: utter_ask_symptom
+        ask_before_filling: true
+        next: parse_symptom
+      - id: parse_symptom
+        action: action_record_symptom
+        next:
+          - if: slots.nav
+            then: navigate
+          - if: slots.input_valid
+            then: settings
+          - else: symptom
+      - id: settings
+        collect: user_input
+        description: The mechanic's current settings, in the order the question gives them.
+        utter: utter_ask_settings
+        ask_before_filling: true
+        next: parse_settings
+      - id: parse_settings
+        action: action_record_settings
+        next:
+          - if: slots.nav
+            then: navigate
+          - if: slots.input_valid
+            then: current_arc
+          - else: settings
+      - id: current_arc
+        action: action_calculate_current_arc
+        next:
+          - if: slots.fix = "settings"
+            then: propose_arc
+          - else: target_time
+      - id: target_time
+        collect: user_input
+        description: "The target value: seconds of time to apex for a jump, seconds to kill for a boss, distance in units for a dash, or seconds to top speed for a run."
+        utter: utter_ask_target_time
+        ask_before_filling: true
+        next: parse_target_time
+      - id: parse_target_time
+        action: action_record_target_time
+        next:
+          - if: slots.nav
+            then: navigate
+          - if: slots.input_valid and slots.fix = "early"
+            then: current_arc
+          - if: slots.input_valid
+            then: read_constraints
+          - else: target_time
+      - id: read_constraints
+        action: action_read_constraints
+        next:
+          - if: slots.constraints_known
+            then: propose_arc
+          - else: constraints
+      - id: constraints
+        collect: user_input
+        description: Anything the new values must keep working or leave unchanged, such as a gap to clear, a ceiling, a setting that cannot change, or how often hits land; or no.
+        utter: utter_ask_constraints
+        ask_before_filling: true
+        next: parse_constraints
+      - id: parse_constraints
+        action: action_record_constraints
+        next:
+          - if: slots.nav
+            then: navigate
+          - if: slots.input_valid
+            then: propose_arc
+          - else: constraints
+      - id: propose_arc
+        action: action_propose_arc
+        next:
+          - if: slots.needs_choice
+            then: choose_option
+          - else: confirmation
+      - id: choose_option
+        collect: user_input
+        description: Which of the numbered tuning options to apply, or a different target or constraint.
+        utter: utter_ask_option
+        ask_before_filling: true
+        next: parse_choice
+      - id: parse_choice
+        action: action_choose_option
+        next:
+          - if: slots.nav
+            then: navigate
+          - if: not slots.input_valid
+            then: choose_option
+          - if: slots.fix = "target"
+            then: propose_arc
+          - else: confirmation
+      - id: confirmation
+        collect: user_input
+        description: Whether the developer applied the calculated settings and is ready to verify.
+        utter: utter_ask_confirmation
+        ask_before_filling: true
+        next: parse_confirmation
+      - id: parse_confirmation
+        action: action_confirm_applied
+        next:
+          - if: slots.nav
+            then: navigate
+          - if: not slots.input_valid
+            then: confirmation
+          - if: slots.fix = "settings"
+            then: current_arc
+          - if: slots.fix = "target"
+            then: propose_arc
+          - if: slots.decision = "declined"
+            then: target_time
+          - else: observation
+      - id: observation
+        collect: user_input
+        description: What the developer measured after applying the change.
+        utter: utter_ask_observation
+        ask_before_filling: true
+        next: parse_observation
+      - id: parse_observation
+        action: action_record_observation
+        next:
+          - if: slots.nav
+            then: navigate
+          - if: slots.input_valid
+            then: verify_arc
+          - else: observation
+      - id: verify_arc
+        action: action_verify_arc
+        next: feedback
+      - id: feedback
+        collect: user_input
+        description: Qualitative feel and whether it still works in play, or skip.
+        utter: utter_ask_feedback
+        ask_before_filling: true
+        next: parse_feedback
+      - id: parse_feedback
+        action: action_record_feedback
+        next:
+          - if: slots.nav
+            then: navigate
+          - if: slots.input_valid
+            then: report
+          - else: feedback
+      - id: report
+        action: action_report
+        next: save_profile
+      - id: save_profile
+        action: action_save_profile
+        next: finish
+      - id: finish
+        action: action_finish
+        next: complete
+      - id: complete
+        action: utter_complete
+
+  explain_concept:
+    description: Explain a game-dev term or concept, such as coyote time, gravity scale, DPS or i-frames, using the glossary, when no tuning session is running.
+    if: not slots.workflow_active
+    run_pattern_completed: false
+    nlu_trigger:
+      - intent: explain
+    steps:
+      # Hands the question to the EnterpriseSearchPolicy (glossary in docs/). If it finds no relevant
+      # answer, pattern_cannot_handle below continues with Wikipedia.
+      - action: action_trigger_search
+        next: next_steps
+      - id: next_steps
+        action: action_next_steps
+
+  unclear_request:
+    description: Fallback for a message that matches no other flow while no tuning session is running; replies with what the bot can do instead of staying silent.
+    if: not slots.workflow_active
+    run_pattern_completed: false
+    nlu_trigger:
+      - intent: inform
+    steps:
+      - action: action_answer_question
+
+  show_history:
+    description: Show the developer's previously saved tuning sessions (what was tuned, the diagnosis and the values) when they ask what they tuned before.
+    if: not slots.workflow_active
+    run_pattern_completed: false
+    nlu_trigger:
+      - intent: show_history
+    steps:
+      - action: action_show_profiles
+
+  about_bot:
+    description: Say who the bot is, that it is a bot, what it can and cannot do, when asked its name, identity or capabilities.
+    if: not slots.workflow_active
+    run_pattern_completed: false
+    nlu_trigger:
+      - intent: about_bot
+    steps:
+      - action: action_answer_question
+
+  pattern_search:
+    description: Handle knowledge-based questions by searching the glossary in docs/.
+    name: pattern_search
+    steps:
+      - action: action_trigger_search
+
+  pattern_internal_error:
+    description: Tell the developer an internal error happened without exposing details.
+    name: pattern_internal_error
+    steps:
+      - action: utter_internal_error_rasa

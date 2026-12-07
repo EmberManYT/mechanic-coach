@@ -33,6 +33,20 @@ def concept_term(question):
     return term
 
 
+# A Wikipedia hit only counts as a game-development concept when its summary touches games, motion or the
+# computing around them; "full moon" or "pizza" stay out. Broad on purpose: a wrong yes is harmless, a wrong no hides a real term.
+_GAMEDEV = re.compile(
+    r"\b(?:games?|gaming|gameplay|video|players?|characters?|enemy|enemies|bosses|boss|levels?|engines?|unreal|unity|"
+    r"animations?|animated|physics|physical|motion|velocity|speed|accelerat\w*|gravity|forces?|collisions?|"
+    r"graphics|render\w*|frames?|sprites?|3d|2d|simulations?|software|program\w*|algorithms?|computers?|"
+    r"interactive|computation\w*|jump\w*|platform\w*|ledge|combat|fight\w*|weapons?|hit\w*|controllers?|input|latency|damage|health|difficulty|design\w*|mechanics?)\b", re.I)
+
+
+def is_gamedev(page):
+    """True when a Wikipedia page plausibly describes something a game developer would ask about."""
+    return bool(page and _GAMEDEV.search(f"{page.get('title', '')} {page.get('extract', '')}"))
+
+
 def shorten(text, sentences=2, limit=450):
     """First sentences of a summary, cut at a word boundary."""
     parts = re.split(r"(?<=[.!?])\s+(?=[A-Z])", text.strip())

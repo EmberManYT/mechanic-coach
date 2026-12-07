@@ -448,6 +448,14 @@ class EvalFixTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(got, {'input_valid': False})
         self.assertIn("'menu'", said[0])
 
+    async def test_a_wikipedia_hit_that_is_not_about_games_is_declined(self):
+        page = {'title': 'Full moon', 'url': 'https://en.wikipedia.org/wiki/Full_moon',
+                'extract': "The full moon is the lunar phase when the Moon appears fully illuminated from Earth's perspective."}
+        with patch.object(actions.wiki, 'lookup', new=AsyncMock(return_value=page)):
+            reply = await actions.concept_reply('what is a full moon?')
+        self.assertIn("isn't a game-design term", reply)
+        self.assertNotIn('Source: Wikipedia', reply)
+
 
 def mechanics_in_range(mech, settings):
     return all(0 < settings[f.key] <= f.high for f in mech.settings)

@@ -82,6 +82,9 @@ async def concept_reply(question):
     if entry:
         return f"{entry['text']}\n\nSource: mechanic-coach glossary ({entry['title']})"
     page = await wiki.lookup(term)
+    if page and not wiki.is_gamedev(page):
+        return (f"“{term}” isn't a game-design term I can help with, so I'll skip it. I know game terms like coyote time, "
+                "damage per second or acceleration, and I tune jumps, boss fights, dashes and runs.")
     reply = await explain(
         "concept", {"term": term, "wikipedia_summary": page and wiki.shorten(page["extract"], sentences=4, limit=900)},
         wiki.shorten(page["extract"]) if page else None)
@@ -102,7 +105,7 @@ async def answer_side_question(dispatcher, tracker, hint, needs_mark=False):
 
 # Requests that have nothing to do with tuning, and sign-offs: answered kindly without losing the step.
 OFF_TOPIC = re.compile(
-    r"\b(?:write|draft|compose|do|finish|solve)\b.{0,30}\b(?:essay|homework|assignment|poem|story|song|cover letter|email|code|report|paper)\b"
+    r"\b(?:write|draft|compose|do|finish|solve)\b.{0,30}\b(?:essay|homework|assignment|poem|story|song|letter|email|code|report|paper|resume|cv)\b"
     r"|\b(?:my|an?)\s+(?:essay|homework|assignment)\b", re.I)
 CLOSING = re.compile(r"^\s*(?:ok(?:ay)?[,. ]+)?(?:thanks?(?:\s+you)?|thx|ty|bye|goodbye|that'?s\s+(?:all|it)(?:\s+i\s+needed)?|i'?m\s+done)\b[^?]*$", re.I)
 # "menu", "quit", "go back", "start over": leave whatever is running and return to the base menu.
